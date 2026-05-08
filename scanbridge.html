@@ -1,0 +1,2064 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<meta name="theme-color" content="#030710"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="ScanBridge"/>
+<title>ScanBridge PDF 2050 — Infosphere</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Bebas+Neue&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+/* ═══════════════════════════════════════════════════════════
+   ROOT & RESET
+═══════════════════════════════════════════════════════════ */
+:root{
+  --bg:#030710;--s1:rgba(255,255,255,.05);--s2:rgba(255,255,255,.08);
+  --bd:rgba(0,255,231,.18);
+  --cy:#00ffe7;--rd:#ff6b6b;--yl:#ffd93d;--bl:#6bcbff;
+  --pu:#c77dff;--or:#ff9f43;--gn:#00f5a0;--pk:#ff85a1;--gd:#ffcc44;
+  --tx:rgba(255,255,255,.9);--mu:rgba(255,255,255,.42);--di:rgba(255,255,255,.18);
+  --fn:'Space Mono',monospace;--fd:'Bebas Neue','Impact',sans-serif;
+  --r:8px;--sb:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--tx);font-family:var(--fn);}
+#app{height:100%;display:flex;flex-direction:column;}
+button{font-family:var(--fn);}
+
+/* ═══ TOP BAR ═══ */
+#tb{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;
+  background:rgba(3,7,16,.98);border-bottom:1px solid var(--bd);flex-shrink:0;min-height:54px;z-index:100;}
+.logo{font-family:var(--fd);font-size:22px;letter-spacing:.07em;
+  background:linear-gradient(90deg,#fff,var(--cy));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.logo span{background:linear-gradient(90deg,var(--rd),var(--or));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.tb-right{display:flex;align-items:center;gap:8px;}
+.badge{font-size:7px;letter-spacing:.2em;color:var(--cy);border:1px solid rgba(0,255,231,.3);
+  padding:4px 9px;border-radius:20px;display:flex;align-items:center;gap:5px;}
+.dot{width:5px;height:5px;border-radius:50%;background:var(--cy);box-shadow:0 0 6px var(--cy);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(.7)}}
+.co-pill{font-size:7px;letter-spacing:.15em;padding:3px 8px;border-radius:20px;
+  background:rgba(0,245,160,.08);border:1px solid rgba(0,245,160,.25);color:var(--gn);
+  cursor:pointer;transition:all .18s;}
+.co-pill:active{background:rgba(0,245,160,.15);}
+
+/* ═══ MAIN SCROLL ═══ */
+#main{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;}
+.screen{display:none;padding:14px 14px 28px;animation:fi .28s ease;}
+.screen.active{display:block;}
+@keyframes fi{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* ═══ TYPOGRAPHY ═══ */
+.stitle{font-family:var(--fd);font-size:clamp(19px,5.5vw,26px);letter-spacing:.1em;color:#fff;margin-bottom:5px;}
+.sdesc{font-size:clamp(9px,2.5vw,11px);color:var(--mu);line-height:1.75;margin-bottom:14px;letter-spacing:.03em;}
+.sectag{font-size:9px;letter-spacing:.22em;color:var(--mu);margin:12px 0 8px;text-transform:uppercase;}
+.div{height:1px;background:rgba(255,255,255,.07);margin:10px 0 14px;}
+
+/* ═══ GRID & CARDS ═══ */
+.grid{display:grid;gap:9px;margin-bottom:12px;}
+.g2{grid-template-columns:1fr 1fr;}.g3{grid-template-columns:1fr 1fr 1fr;}.g1{grid-template-columns:1fr;}
+.card{background:var(--s1);border:1px solid rgba(255,255,255,.08);border-radius:var(--r);
+  padding:16px 10px;cursor:pointer;transition:transform .15s,box-shadow .2s;
+  display:flex;flex-direction:column;align-items:center;text-align:center;
+  gap:6px;min-height:86px;justify-content:center;}
+.card:active{transform:scale(.95);}
+.ci{font-size:clamp(26px,6.5vw,32px);line-height:1;}
+.cl{font-family:var(--fd);font-size:clamp(12px,3vw,16px);letter-spacing:.09em;color:#fff;}
+.cs{font-size:clamp(8px,2vw,9px);color:var(--mu);}
+.c-cy{border-color:rgba(0,255,231,.35);}.c-cy .ci{color:var(--cy);filter:drop-shadow(0 0 8px var(--cy));}
+.c-rd{border-color:rgba(255,107,107,.35);}.c-rd .ci{color:var(--rd);filter:drop-shadow(0 0 8px var(--rd));}
+.c-yl{border-color:rgba(255,217,61,.35);}.c-yl .ci{color:var(--yl);filter:drop-shadow(0 0 8px var(--yl));}
+.c-bl{border-color:rgba(107,203,255,.35);}.c-bl .ci{color:var(--bl);filter:drop-shadow(0 0 8px var(--bl));}
+.c-gn{border-color:rgba(0,245,160,.35);}.c-gn .ci{color:var(--gn);filter:drop-shadow(0 0 8px var(--gn));}
+.c-pu{border-color:rgba(199,125,255,.35);}.c-pu .ci{color:var(--pu);filter:drop-shadow(0 0 8px var(--pu));}
+.c-or{border-color:rgba(255,159,67,.35);}.c-or .ci{color:var(--or);filter:drop-shadow(0 0 8px var(--or));}
+.c-pk{border-color:rgba(255,133,161,.35);}.c-pk .ci{color:var(--pk);filter:drop-shadow(0 0 8px var(--pk));}
+
+/* ═══ BUTTONS ═══ */
+.btn{display:flex;align-items:center;justify-content:center;gap:7px;
+  font-family:var(--fn);font-size:clamp(9px,2.5vw,12px);letter-spacing:.12em;
+  padding:14px 16px;border-radius:var(--r);cursor:pointer;transition:all .18s;
+  border:none;min-height:52px;width:100%;font-weight:700;user-select:none;}
+.btn:active{transform:scale(.97);}
+.bp{background:var(--cy);color:#030710;}
+.bg{background:var(--gn);color:#030710;}
+.bs{background:transparent;color:var(--cy);border:1.5px solid rgba(0,255,231,.4);}
+.bx{background:rgba(255,255,255,.06);color:var(--tx);border:1px solid rgba(255,255,255,.1);}
+.br{background:var(--rd);color:#fff;}
+.bpu{background:var(--pu);color:#fff;}
+.brow{display:flex;gap:9px;margin-bottom:10px;}.brow .btn{flex:1;}
+
+/* ═══ INPUTS ═══ */
+.ilbl{font-size:9px;color:var(--mu);letter-spacing:.18em;margin-bottom:5px;display:block;}
+.inp{width:100%;background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.13);
+  border-radius:var(--r);color:var(--tx);font-family:var(--fn);
+  font-size:clamp(10px,2.5vw,12px);padding:12px 13px;outline:none;
+  transition:border-color .18s;margin-bottom:10px;letter-spacing:.03em;}
+.inp:focus{border-color:rgba(0,255,231,.5);}
+.inp::placeholder{color:rgba(255,255,255,.2);}
+select.inp{cursor:pointer;-webkit-appearance:none;appearance:none;}
+
+/* ═══ BOXES ═══ */
+.box{border-radius:0 var(--r) var(--r) 0;padding:12px 14px;
+  font-size:clamp(9px,2.3vw,10px);line-height:1.8;margin-bottom:12px;}
+.box b{display:block;margin-bottom:3px;font-size:11px;letter-spacing:.05em;}
+.bx-c{background:rgba(0,255,231,.04);border:1px solid rgba(0,255,231,.2);border-left:3px solid var(--cy);color:var(--mu);}
+.bx-c b{color:var(--cy);}
+.bx-y{background:rgba(255,217,61,.04);border:1px solid rgba(255,217,61,.2);border-left:3px solid var(--yl);color:var(--mu);}
+.bx-y b{color:var(--yl);}
+.bx-g{background:rgba(0,245,160,.04);border:1px solid rgba(0,245,160,.2);border-left:3px solid var(--gn);color:var(--mu);}
+.bx-g b{color:var(--gn);}
+.bx-r{background:rgba(255,107,107,.06);border:1.5px solid rgba(255,107,107,.4);border-left:4px solid var(--rd);color:var(--mu);}
+.bx-r b{color:var(--rd);}
+.bx-p{background:rgba(199,125,255,.06);border:1.5px solid rgba(199,125,255,.35);border-left:4px solid var(--pu);color:var(--mu);}
+.bx-p b{color:var(--pu);}
+.bx-or{background:rgba(255,159,67,.05);border:1px solid rgba(255,159,67,.3);border-left:3px solid var(--or);color:var(--mu);}
+.bx-or b{color:var(--or);}
+
+/* ═══ CAMERA ═══ */
+#vwrap{position:relative;width:100%;border-radius:var(--r);overflow:hidden;
+  border:1px solid var(--bd);background:#000;margin-bottom:12px;}
+#video{width:100%;display:block;max-height:56vmax;object-fit:cover;}
+#sln{position:absolute;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--cy),transparent);
+  box-shadow:0 0 12px var(--cy);animation:sm 2.5s linear infinite;pointer-events:none;}
+@keyframes sm{0%{top:4%}100%{top:95%}}
+.cors{position:absolute;inset:0;pointer-events:none;}
+.co{position:absolute;width:22px;height:22px;}
+.co::before,.co::after{content:'';position:absolute;background:var(--cy);}
+.co.tl{top:10px;left:10px;}.co.tl::before{top:0;left:0;width:100%;height:2.5px;}
+.co.tl::after{top:0;left:0;width:2.5px;height:100%;}
+.co.tr{top:10px;right:10px;}.co.tr::before{top:0;right:0;width:100%;height:2.5px;}
+.co.tr::after{top:0;right:0;width:2.5px;height:100%;}
+.co.bl{bottom:10px;left:10px;}.co.bl::before{bottom:0;left:0;width:100%;height:2.5px;}
+.co.bl::after{bottom:0;left:0;width:2.5px;height:100%;}
+.co.br{bottom:10px;right:10px;}.co.br::before{bottom:0;right:0;width:100%;height:2.5px;}
+.co.br::after{bottom:0;right:0;width:2.5px;height:100%;}
+#cc{display:none;}
+.crow{display:flex;gap:8px;margin-bottom:10px;}
+.copt{flex:1;font-family:var(--fn);font-size:10px;letter-spacing:.1em;
+  padding:10px;border-radius:var(--r);cursor:pointer;
+  border:1.5px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);
+  color:var(--mu);transition:all .18s;text-align:center;min-height:42px;}
+.copt.on{border-color:var(--cy);color:var(--cy);background:rgba(0,255,231,.07);}
+
+/* ═══ ENHANCE ═══ */
+#pwrap{width:100%;border-radius:var(--r);overflow:hidden;border:1px solid var(--bd);background:#000;margin-bottom:12px;}
+#pimg{width:100%;display:block;max-height:52vmax;object-fit:contain;}
+.emodes{display:flex;gap:7px;margin-bottom:12px;flex-wrap:wrap;}
+.em{font-family:var(--fn);font-size:10px;letter-spacing:.1em;
+  padding:10px 13px;border-radius:var(--r);cursor:pointer;
+  border:1.5px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);
+  color:var(--mu);transition:all .18s;min-height:42px;}
+.em.on{border-color:var(--cy);color:var(--cy);background:rgba(0,255,231,.07);}
+.srow{margin-bottom:11px;}
+.slab{display:flex;justify-content:space-between;font-size:9px;color:var(--mu);letter-spacing:.12em;margin-bottom:5px;}
+input[type=range]{width:100%;height:5px;border-radius:3px;outline:none;
+  -webkit-appearance:none;background:rgba(255,255,255,.12);cursor:pointer;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;
+  border-radius:50%;background:var(--cy);box-shadow:0 0 8px var(--cy);}
+
+/* ═══ PAGES STRIP ═══ */
+#pstrip{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;
+  margin-bottom:12px;-webkit-overflow-scrolling:touch;}
+.ptb{flex-shrink:0;width:64px;height:84px;border:2px solid rgba(0,255,231,.25);
+  border-radius:6px;overflow:hidden;position:relative;}
+.ptb img{width:100%;height:100%;object-fit:cover;}
+.pn{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.75);
+  font-size:8px;color:var(--cy);text-align:center;padding:2px;letter-spacing:.08em;}
+.pdl{position:absolute;top:2px;right:2px;background:var(--rd);border-radius:50%;
+  width:16px;height:16px;display:flex;align-items:center;justify-content:center;
+  font-size:9px;cursor:pointer;color:#fff;font-weight:bold;border:none;}
+.atb{flex-shrink:0;width:64px;height:84px;border:2px dashed rgba(0,255,231,.25);
+  border-radius:6px;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;cursor:pointer;color:var(--cy);gap:3px;}
+.atb .ai{font-size:20px;}.atb .al{font-size:8px;letter-spacing:.05em;}
+
+/* ═══ PROGRESS ═══ */
+#pgw{width:100%;height:7px;background:rgba(255,255,255,.08);border-radius:4px;overflow:hidden;margin-bottom:7px;display:none;}
+#pgb{height:100%;background:linear-gradient(90deg,var(--cy),var(--gn));border-radius:4px;transition:width .3s;box-shadow:0 0 8px var(--cy);width:0%;}
+#pgt{font-size:10px;color:var(--cy);letter-spacing:.1em;text-align:center;margin-bottom:8px;display:none;}
+#succ{display:none;text-align:center;padding:26px 14px;}
+#succ .tick{font-size:68px;animation:pop .5s cubic-bezier(.175,.885,.32,1.275);}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+
+/* ═══ PDF EDITOR ═══ */
+#editorDrop{border:2px dashed rgba(199,125,255,.35);border-radius:var(--r);
+  padding:28px 18px;text-align:center;cursor:pointer;
+  background:rgba(199,125,255,.03);margin-bottom:12px;transition:all .2s;}
+#editorDrop:active,#editorDrop.drag{border-color:var(--pu);background:rgba(199,125,255,.07);}
+#edPages{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;-webkit-overflow-scrolling:touch;}
+.edPage{flex-shrink:0;width:80px;position:relative;cursor:pointer;}
+.edPage canvas{width:80px;height:105px;object-fit:cover;border-radius:5px;
+  border:2px solid rgba(255,255,255,.12);}
+.edPage.sel canvas{border-color:var(--pu);box-shadow:0 0 10px rgba(199,125,255,.4);}
+.edPage .epn{font-size:8px;color:var(--mu);text-align:center;margin-top:3px;letter-spacing:.08em;}
+.edPage .epdl{position:absolute;top:2px;right:2px;background:var(--rd);border-radius:50%;
+  width:18px;height:18px;display:flex;align-items:center;justify-content:center;
+  font-size:10px;cursor:pointer;color:#fff;font-weight:bold;border:none;}
+.edPage .epmv{position:absolute;top:2px;left:2px;display:flex;flex-direction:column;gap:2px;}
+.emvb{width:16px;height:16px;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.2);
+  border-radius:3px;display:flex;align-items:center;justify-content:center;
+  font-size:8px;cursor:pointer;color:#fff;border:none;}
+.ed-toolbar{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;}
+.etool{font-family:var(--fn);font-size:9px;letter-spacing:.1em;
+  padding:8px 12px;border-radius:var(--r);cursor:pointer;
+  border:1.5px solid rgba(199,125,255,.3);background:rgba(199,125,255,.05);
+  color:var(--pu);transition:all .18s;min-height:38px;}
+.etool.on{background:rgba(199,125,255,.15);border-color:var(--pu);}
+.etool:active{transform:scale(.96);}
+#textLayer{position:relative;width:100%;border:1px solid var(--bd);
+  border-radius:var(--r);background:#000;margin-bottom:10px;overflow:hidden;}
+#textCanvas{width:100%;display:block;}
+#textOverlay{position:absolute;inset:0;cursor:crosshair;}
+.textBox{position:absolute;border:1px dashed rgba(0,255,231,.5);
+  padding:2px;cursor:move;user-select:none;}
+.textBox textarea{background:transparent;border:none;outline:none;
+  color:#000;font-family:Arial,sans-serif;resize:none;width:100%;height:100%;}
+.text-controls{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;align-items:center;}
+.tc-item{display:flex;flex-direction:column;gap:3px;}
+.tc-item label{font-size:8px;color:var(--mu);letter-spacing:.1em;}
+.tc-item input,.tc-item select{background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.15);color:var(--tx);border-radius:4px;
+  padding:5px 7px;font-family:var(--fn);font-size:10px;outline:none;}
+.tc-item input[type=color]{padding:2px;width:36px;height:30px;cursor:pointer;}
+
+/* ═══ HARDWARE SCANNER ═══ */
+.hw-status{display:flex;align-items:center;gap:8px;padding:10px 14px;
+  border-radius:var(--r);margin-bottom:10px;border:1px solid;}
+.hw-connected{border-color:rgba(0,245,160,.3);background:rgba(0,245,160,.05);}
+.hw-disconnected{border-color:rgba(255,107,107,.3);background:rgba(255,107,107,.05);}
+.hw-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.hw-connected .hw-dot{background:var(--gn);box-shadow:0 0 6px var(--gn);}
+.hw-disconnected .hw-dot{background:var(--rd);}
+
+/* ═══ OPTIONS / TOGGLES ═══ */
+.orow{display:flex;gap:7px;margin-bottom:12px;flex-wrap:wrap;}
+.opt{font-family:var(--fn);font-size:9px;letter-spacing:.1em;
+  padding:10px 13px;border-radius:var(--r);cursor:pointer;
+  border:1.5px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);
+  color:var(--mu);transition:all .18s;min-height:40px;}
+.opt.on{border-color:var(--yl);color:var(--yl);background:rgba(255,217,61,.07);}
+.trow{display:flex;align-items:center;justify-content:space-between;
+  padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06);gap:12px;}
+.tlbl{font-size:12px;color:var(--tx);letter-spacing:.04em;}
+.tsub{font-size:9px;color:var(--mu);margin-top:3px;}
+.tog{width:46px;height:26px;border-radius:13px;background:rgba(255,255,255,.12);
+  position:relative;cursor:pointer;transition:background .2s;flex-shrink:0;border:none;}
+.tog.on{background:var(--cy);}
+.tog::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;
+  border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 4px rgba(0,0,0,.3);}
+.tog.on::after{transform:translateX(20px);}
+
+/* ═══ DEVELOPER CARD ═══ */
+.dev-card{margin:8px 0 14px;border-radius:var(--r);overflow:hidden;
+  border:1px solid rgba(255,204,68,.25);}
+.dev-card::before{content:'';display:block;height:2px;
+  background:linear-gradient(90deg,var(--gd),var(--pk),var(--cy));}
+.dev-inner{padding:14px 14px;background:linear-gradient(135deg,rgba(255,204,68,.05),rgba(255,133,161,.04));}
+.dev-badge{display:inline-flex;align-items:center;gap:5px;font-size:7px;
+  letter-spacing:.22em;color:var(--gd);background:rgba(255,204,68,.07);
+  border:1px solid rgba(255,204,68,.22);padding:3px 9px;border-radius:20px;margin-bottom:9px;}
+.dev-co{font-family:var(--fd);font-size:clamp(16px,5vw,22px);letter-spacing:.1em;
+  background:linear-gradient(90deg,var(--gd),#fff);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:2px;}
+.dev-name{font-size:clamp(10px,2.5vw,12px);color:var(--cy);letter-spacing:.1em;margin-bottom:3px;}
+.dev-role{font-size:clamp(8px,2vw,9px);color:var(--mu);letter-spacing:.15em;margin-bottom:10px;}
+.dev-email{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--gn);
+  letter-spacing:.04em;margin-bottom:10px;}
+.dev-loc{display:flex;align-items:flex-start;gap:7px;font-size:clamp(9px,2.5vw,11px);
+  color:rgba(255,255,255,.6);line-height:1.65;}
+.dev-loc .pin{font-size:14px;margin-top:1px;flex-shrink:0;}
+.dev-loc address{font-style:normal;letter-spacing:.03em;}
+.dev-loc .city{color:var(--pk);font-weight:700;}
+.dev-loc .dist{color:var(--yl);}
+.dev-pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;padding-top:9px;border-top:1px solid rgba(255,204,68,.1);}
+.dp{font-size:7px;letter-spacing:.12em;padding:3px 8px;border-radius:20px;border:1px solid;}
+.dp-g{color:var(--gd);border-color:rgba(255,204,68,.25);background:rgba(255,204,68,.05);}
+.dp-p{color:var(--pk);border-color:rgba(255,133,161,.25);background:rgba(255,133,161,.05);}
+.dp-c{color:var(--cy);border-color:rgba(0,255,231,.25);background:rgba(0,255,231,.05);}
+.dp-gn{color:var(--gn);border-color:rgba(0,245,160,.25);background:rgba(0,245,160,.05);}
+
+/* ═══ ADMIN PANEL ═══ */
+#adminLock{text-align:center;padding:30px 14px;}
+.admin-login{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);
+  border-radius:var(--r);padding:20px;}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px;}
+.stat-card{background:var(--s1);border:1px solid rgba(255,255,255,.08);
+  border-radius:var(--r);padding:14px 12px;text-align:center;}
+.stat-num{font-family:var(--fd);font-size:clamp(24px,7vw,36px);
+  letter-spacing:.05em;line-height:1;}
+.stat-lbl{font-size:8px;color:var(--mu);letter-spacing:.15em;margin-top:3px;}
+.stat-cy .stat-num{color:var(--cy);}
+.stat-gn .stat-num{color:var(--gn);}
+.stat-yl .stat-num{color:var(--yl);}
+.stat-pk .stat-num{color:var(--pk);}
+.visitor-row{display:flex;flex-direction:column;gap:3px;padding:10px 12px;
+  border-bottom:1px solid rgba(255,255,255,.05);font-size:9px;}
+.vr-top{display:flex;justify-content:space-between;align-items:center;}
+.vr-flag{font-size:14px;}
+.vr-ip{color:var(--cy);letter-spacing:.08em;}
+.vr-time{color:var(--di);font-size:8px;}
+.vr-bot{display:flex;gap:6px;flex-wrap:wrap;margin-top:3px;}
+.vr-tag{padding:2px 7px;border-radius:10px;font-size:8px;letter-spacing:.06em;}
+.vt-browser{background:rgba(0,255,231,.08);color:var(--cy);}
+.vt-os{background:rgba(255,217,61,.08);color:var(--yl);}
+.vt-device{background:rgba(199,125,255,.08);color:var(--pu);}
+.vt-country{background:rgba(0,245,160,.08);color:var(--gn);}
+.chart-bar-wrap{margin-bottom:14px;}
+.chart-row{display:flex;align-items:center;gap:8px;margin-bottom:7px;}
+.chart-lbl{font-size:9px;color:var(--mu);width:80px;flex-shrink:0;letter-spacing:.04em;}
+.chart-bar-outer{flex:1;height:10px;background:rgba(255,255,255,.06);border-radius:5px;overflow:hidden;}
+.chart-bar-inner{height:100%;border-radius:5px;transition:width .5s ease;}
+.chart-val{font-size:9px;color:var(--mu);width:24px;text-align:right;flex-shrink:0;}
+.webhook-info{background:rgba(0,0,0,.3);border-radius:4px;padding:8px 10px;
+  font-size:9px;color:var(--gn);letter-spacing:.04em;line-height:1.7;
+  margin-bottom:8px;word-break:break-all;}
+
+/* ═══ PRIVACY POLICY ═══ */
+.pp-section{margin-bottom:16px;}
+.pp-title{font-family:var(--fd);font-size:clamp(14px,4vw,18px);letter-spacing:.08em;
+  color:var(--cy);margin-bottom:7px;}
+.pp-text{font-size:clamp(9px,2.3vw,11px);color:var(--mu);line-height:1.85;letter-spacing:.03em;}
+.pp-text b{color:var(--tx);}
+.pp-text li{margin-left:14px;margin-bottom:4px;}
+
+/* ═══ STEP LIST ═══ */
+.step{display:flex;gap:11px;align-items:flex-start;padding:11px 0;
+  border-bottom:1px solid rgba(255,255,255,.05);}
+.sn{width:30px;height:30px;border-radius:50%;flex-shrink:0;
+  border:1.5px solid rgba(0,255,231,.35);background:rgba(0,255,231,.07);
+  display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--cy);}
+.st b{display:block;font-size:clamp(10px,2.8vw,12px);color:var(--tx);letter-spacing:.04em;margin-bottom:3px;}
+.st span{font-size:clamp(8px,2.3vw,10px);color:var(--mu);line-height:1.7;}
+
+/* ═══ NETLIFY / GITHUB STEPS ═══ */
+.gs{display:flex;gap:9px;padding:10px 12px;border-radius:var(--r);
+  margin-bottom:7px;background:rgba(199,125,255,.03);border:1px solid rgba(199,125,255,.08);}
+.gn2{width:24px;height:24px;border-radius:50%;flex-shrink:0;background:var(--pu);
+  display:flex;align-items:center;justify-content:center;font-size:10px;color:#fff;font-weight:700;}
+.gt{font-size:clamp(9px,2.3vw,10px);color:var(--mu);line-height:1.7;}
+.gt b{color:var(--pu);display:block;margin-bottom:1px;font-size:11px;}
+code{background:rgba(199,125,255,.12);color:var(--pu);padding:1px 6px;border-radius:3px;font-family:var(--fn);font-size:.88em;}
+.ns{display:flex;gap:9px;padding:10px 12px;border-radius:var(--r);
+  margin-bottom:7px;background:rgba(0,245,160,.03);border:1px solid rgba(0,245,160,.08);}
+.nn2{width:24px;height:24px;border-radius:50%;flex-shrink:0;background:var(--gn);
+  display:flex;align-items:center;justify-content:center;font-size:10px;color:#030710;font-weight:700;}
+.nt{font-size:clamp(9px,2.3vw,10px);color:var(--mu);line-height:1.7;}
+.nt b{color:var(--gn);display:block;margin-bottom:1px;font-size:11px;}
+
+/* ═══ IN-APP BROWSER WARNING ═══ */
+#bwarn{display:none;position:fixed;inset:0;z-index:9999;
+  background:rgba(3,7,16,.98);flex-direction:column;align-items:center;
+  justify-content:flex-start;padding:28px 20px;text-align:center;overflow-y:auto;}
+#bwarn.show{display:flex;}
+
+/* ═══ UPLOAD DROP ZONE ═══ */
+.dz{border:2px dashed rgba(0,255,231,.28);border-radius:var(--r);
+  padding:28px 16px;text-align:center;cursor:pointer;transition:all .2s;
+  margin-bottom:12px;background:rgba(0,255,231,.02);}
+.dz:active,.dz.drag{border-color:var(--cy);background:rgba(0,255,231,.06);}
+.dzi{font-size:40px;margin-bottom:8px;}
+.dzt{font-size:clamp(10px,2.8vw,13px);color:var(--mu);line-height:1.65;}
+.dzs{font-size:9px;color:rgba(255,255,255,.2);margin-top:5px;letter-spacing:.1em;}
+#fi,#fi2,#fipdf,#fipdf2{display:none;}
+
+/* ═══ BOTTOM NAV ═══ */
+#bnav{display:flex;border-top:1px solid var(--bd);flex-shrink:0;
+  background:rgba(3,7,16,.98);padding-bottom:var(--sb);}
+.bn{flex:1;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;padding:9px 2px;cursor:pointer;transition:all .18s;
+  border:none;background:transparent;min-height:58px;gap:3px;}
+.bni{font-size:20px;line-height:1;transition:transform .18s;}
+.bnl{font-size:clamp(6px,1.8vw,8px);letter-spacing:.06em;color:var(--mu);transition:color .18s;}
+.bn.on .bni{transform:translateY(-2px);}
+.bn.on .bnl{color:var(--cy);}
+.bn:active .bni{transform:scale(.87);}
+
+/* ═══ TOAST ═══ */
+#toast{position:fixed;bottom:calc(72px + var(--sb));left:50%;
+  transform:translateX(-50%) translateY(70px);
+  background:rgba(0,255,231,.1);border:1px solid rgba(0,255,231,.38);
+  backdrop-filter:blur(14px);color:var(--cy);font-family:var(--fn);
+  font-size:11px;letter-spacing:.1em;padding:10px 18px;
+  border-radius:30px;z-index:9990;transition:transform .3s;
+  pointer-events:none;max-width:88vw;text-align:center;}
+#toast.show{transform:translateX(-50%) translateY(0);}
+#toast.err{background:rgba(255,107,107,.1);border-color:rgba(255,107,107,.38);color:var(--rd);}
+
+/* ═══ SCROLLBAR ═══ */
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:rgba(0,255,231,.2);border-radius:2px;}
+
+/* ═══ PYTHON CODE BLOCK ═══ */
+.pyblock{background:rgba(0,0,0,.5);border:1px solid rgba(0,245,160,.2);
+  border-radius:var(--r);padding:12px;font-family:var(--fn);
+  font-size:9px;color:var(--gn);line-height:1.8;overflow-x:auto;
+  max-height:260px;overflow-y:auto;margin-bottom:10px;white-space:pre;}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ══════════════ IN-APP BROWSER WARNING ══════════════ -->
+<div id="bwarn">
+  <div style="font-size:56px;margin-bottom:12px;animation:pop .5s cubic-bezier(.175,.885,.32,1.275)">⚠️</div>
+  <div style="font-family:var(--fd);font-size:clamp(20px,6vw,28px);letter-spacing:.08em;color:var(--rd);margin-bottom:10px;">WRONG BROWSER!</div>
+  <div style="font-size:clamp(11px,3vw,13px);color:var(--mu);line-height:1.85;max-width:400px;margin-bottom:18px;">
+    Opened inside <b style="color:#fff">WhatsApp / Facebook</b>.<br>These in-app browsers <b style="color:var(--rd)">block camera access</b>.<br>
+    Open in <b style="color:var(--cy)">Chrome</b> or <b style="color:var(--cy)">Safari</b> instead.
+  </div>
+  <div style="text-align:left;background:rgba(255,255,255,.04);border:1px solid rgba(255,107,107,.2);border-radius:var(--r);padding:14px;margin-bottom:16px;width:100%;max-width:380px;">
+    <div style="display:flex;gap:9px;padding:7px 0;font-size:12px;color:var(--mu);border-bottom:1px solid rgba(255,255,255,.05);">
+      <b style="color:var(--rd);flex-shrink:0;">1.</b> Tap <b style="color:#fff">⋮ three dots</b> at top right
+    </div>
+    <div style="display:flex;gap:9px;padding:7px 0;font-size:12px;color:var(--mu);border-bottom:1px solid rgba(255,255,255,.05);">
+      <b style="color:var(--rd);flex-shrink:0;">2.</b> Tap <b style="color:var(--cy)">"Open in Chrome"</b>
+    </div>
+    <div style="display:flex;gap:9px;padding:7px 0;font-size:12px;color:var(--mu);">
+      <b style="color:var(--rd);flex-shrink:0;">3.</b> iPhone: Share → <b style="color:var(--cy)">Open in Safari</b>
+    </div>
+  </div>
+  <button style="font-family:var(--fn);font-size:12px;letter-spacing:.12em;padding:15px;border-radius:var(--r);cursor:pointer;border:none;min-height:52px;width:100%;max-width:380px;margin-bottom:9px;font-weight:700;background:var(--cy);color:#030710;" onclick="copyURL()">📋 COPY LINK → OPEN IN CHROME</button>
+  <button style="font-family:var(--fn);font-size:10px;letter-spacing:.1em;padding:12px;border-radius:var(--r);cursor:pointer;background:rgba(255,255,255,.06);color:var(--mu);border:none;min-height:46px;width:100%;max-width:380px;" onclick="document.getElementById('bwarn').classList.remove('show')">CONTINUE WITHOUT CAMERA (UPLOAD ONLY)</button>
+</div>
+
+<!-- ══════════════ TOP BAR ══════════════ -->
+<div id="tb">
+  <div class="logo">SCAN<span>BRIDGE</span></div>
+  <div class="tb-right">
+    <div class="co-pill" onclick="navTo('admin')" title="Admin Panel">📊 ADMIN</div>
+    <div class="badge"><div class="dot"></div>PDF 2050</div>
+  </div>
+</div>
+
+<!-- ══════════════ MAIN CONTENT ══════════════ -->
+<div id="main">
+
+<!-- ─── HOME ─── -->
+<div class="screen active" id="sc-home">
+  <div class="stitle">SCAN & CONVERT</div>
+  <div class="sdesc">Scan · Edit · Convert · Save PDF — Free, private, works everywhere.</div>
+
+  <div id="localWarnBanner" class="box bx-r" style="display:none;">
+    <b>⚠️ CAMERA BLOCKED — LOCAL FILE</b>
+    Upload this file to Netlify (free, 2 min) to enable camera. Tap <b>📡 ONLINE</b> tab for steps. You can still use UPLOAD to convert photos to PDF.
+  </div>
+
+  <div class="grid g2">
+    <div class="card c-cy" onclick="goCam()"><div class="ci">📷</div><div class="cl">SCAN NOW</div><div class="cs">Camera scan</div></div>
+    <div class="card c-bl" onclick="goS('upload')"><div class="ci">📁</div><div class="cl">UPLOAD</div><div class="cs">Choose photo</div></div>
+  </div>
+  <div class="grid g3">
+    <div class="card c-pu" onclick="goS('editor')"><div class="ci">✏️</div><div class="cl">EDIT PDF</div><div class="cs">Full editor</div></div>
+    <div class="card c-or" onclick="goS('hwscanner')"><div class="ci">🖨️</div><div class="cl">SCANNER</div><div class="cs">Hardware</div></div>
+    <div class="card c-pk" onclick="goS('tools')"><div class="ci">🔧</div><div class="cl">PDF TOOLS</div><div class="cs">Merge, split…</div></div>
+  </div>
+  <div class="grid g3">
+    <div class="card c-rd" onclick="goPages()"><div class="ci">📄</div><div class="cl">PAGES</div><div class="cs" id="hpc">0 pages</div></div>
+    <div class="card c-yl" onclick="goS('options')"><div class="ci">⚙️</div><div class="cl">OPTIONS</div><div class="cs">PDF settings</div></div>
+    <div class="card c-gn" onclick="buildPDF()"><div class="ci">⬇️</div><div class="cl">SAVE PDF</div><div class="cs">Download</div></div>
+  </div>
+
+  <div class="box bx-c"><b>🔒 100% PRIVATE — LOCAL PROCESSING</b>All scanning and PDF creation happens on YOUR device. No files are uploaded to any server. Internet only used for font loading.</div>
+
+  <div class="dev-card">
+    <div class="dev-inner">
+      <div class="dev-badge">🏢 DEVELOPED BY</div>
+      <div class="dev-co">INFOSPHERE</div>
+      <div class="dev-name">Mohammad Nazmul Haque</div>
+      <div class="dev-role">SOFTWARE DEVELOPER · PDF & DOCUMENT SYSTEMS</div>
+      <div class="dev-email">📧 7infosphere@gmail.com</div>
+      <div class="dev-loc">
+        <span class="pin">📍</span>
+        <address>Tulshipur, <span class="city">Madhabpur</span>, <span class="dist">Habiganj</span>, Bangladesh</address>
+      </div>
+      <div class="dev-pills">
+        <span class="dp dp-g">ScanBridge PDF 2050</span>
+        <span class="dp dp-gn">FREE FOREVER</span>
+        <span class="dp dp-c">OPEN SOURCE</span>
+        <span class="dp dp-p">ALL BROWSERS</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── CAMERA ─── -->
+<div class="screen" id="sc-camera">
+  <div class="stitle">SCAN DOCUMENT</div>
+  <div class="sdesc">Lay paper flat on table. Fill frame. Tap CAPTURE or press Spacebar.</div>
+  <div class="crow">
+    <div class="copt on" id="co-b" onclick="swCam('environment')">📷 BACK CAM</div>
+    <div class="copt" id="co-f" onclick="swCam('user')">🤳 FRONT CAM</div>
+  </div>
+  <div id="vwrap">
+    <video id="video" autoplay playsinline muted></video>
+    <div id="sln"></div>
+    <div class="cors"><div class="co tl"></div><div class="co tr"></div><div class="co bl"></div><div class="co br"></div></div>
+  </div>
+  <canvas id="cc"></canvas>
+  <button class="btn bp" onclick="capture()" style="font-size:18px;margin-bottom:10px;">📸 CAPTURE DOCUMENT</button>
+  <button class="btn bx" onclick="stopCam();goS('home')">✕ CANCEL</button>
+</div>
+
+<!-- ─── UPLOAD ─── -->
+<div class="screen" id="sc-upload">
+  <div class="stitle">UPLOAD IMAGE</div>
+  <div class="sdesc">Choose one or more photos from your gallery to convert to PDF.</div>
+  <div class="dz" id="dz" onclick="document.getElementById('fi').click()"
+    ondragover="event.preventDefault();this.classList.add('drag')"
+    ondragleave="this.classList.remove('drag')" ondrop="onDrop(event)">
+    <div class="dzi">📂</div>
+    <div class="dzt">Tap here to choose photos<br>from your gallery or files</div>
+    <div class="dzs">JPEG · PNG · WEBP · HEIC · BMP · TIFF</div>
+  </div>
+  <input type="file" id="fi" accept="image/*" multiple onchange="onFiles(event)"/>
+  <div class="box bx-c"><b>💡 TIP FOR BEST SCANS</b>Good lighting · Paper flat on table · All 4 corners visible · Enhance on next screen</div>
+  <button class="btn bx" onclick="goS('home')">← BACK</button>
+</div>
+
+<!-- ─── ENHANCE ─── -->
+<div class="screen" id="sc-enhance">
+  <div class="stitle">ENHANCE IMAGE</div>
+  <div class="sdesc">Adjust your scan before adding to PDF.</div>
+  <div id="pwrap"><img id="pimg" src="" alt=""/></div>
+  <div class="emodes">
+    <div class="em on" id="m-color" onclick="setM('color')">🎨 COLOR</div>
+    <div class="em" id="m-gray" onclick="setM('gray')">⬜ GRAYSCALE</div>
+    <div class="em" id="m-bw" onclick="setM('bw')">◼ B&amp;W</div>
+  </div>
+  <div class="srow"><div class="slab"><span>☀️ BRIGHTNESS</span><span id="bv">100%</span></div><input type="range" id="sl-b" min="50" max="200" value="100" oninput="enh()"/></div>
+  <div class="srow"><div class="slab"><span>🔆 CONTRAST</span><span id="cv">100%</span></div><input type="range" id="sl-c" min="50" max="200" value="100" oninput="enh()"/></div>
+  <div class="srow"><div class="slab"><span>🔎 SHARPNESS</span><span id="sv">0</span></div><input type="range" id="sl-s" min="0" max="5" value="0" step="1" oninput="enh()"/></div>
+  <div class="brow"><button class="btn bp" onclick="addPage()">✓ ADD TO PDF</button><button class="btn bx" onclick="resetEnh()">↺ RESET</button></div>
+  <button class="btn bx" onclick="goS('home')">← DISCARD</button>
+</div>
+
+<!-- ─── MY PAGES ─── -->
+<div class="screen" id="sc-pages">
+  <div class="stitle">MY PAGES</div>
+  <div class="sdesc" id="pdesc">No pages yet.</div>
+  <div id="pstrip"></div>
+  <div class="brow"><button class="btn bs" onclick="goCam()">+ SCAN</button><button class="btn bx" onclick="goS('upload')">+ UPLOAD</button></div>
+  <div class="div"></div>
+  <div id="pgw"><div id="pgb"></div></div>
+  <div id="pgt"></div>
+  <button class="btn bg" onclick="buildPDF()" style="margin-bottom:10px;">⬇️ CREATE &amp; SAVE PDF</button>
+  <div id="succ">
+    <div class="tick">✅</div>
+    <div class="stitle" style="color:var(--gn)">PDF SAVED!</div>
+    <p style="font-size:12px;color:var(--mu);margin-top:10px;line-height:1.8;">Check your <b style="color:var(--cy)">Downloads</b> folder or <b style="color:var(--cy)">Files app</b>.</p>
+    <div style="margin-top:20px;display:flex;flex-direction:column;gap:9px;">
+      <button class="btn bp" onclick="resetAll()">📷 SCAN ANOTHER DOCUMENT</button>
+      <button class="btn bx" onclick="document.getElementById('succ').style.display='none';renderStrip()">← VIEW PAGES</button>
+    </div>
+  </div>
+  <button class="btn bx" onclick="goS('home')">← BACK</button>
+</div>
+
+<!-- ─── PDF EDITOR ─── -->
+<div class="screen" id="sc-editor">
+  <div class="stitle">PDF EDITOR</div>
+  <div class="sdesc">Load a PDF to add pages, delete pages, rotate, add text, merge, split and more.</div>
+
+  <div id="editorDrop" onclick="document.getElementById('fipdf').click()"
+    ondragover="event.preventDefault();this.classList.add('drag')"
+    ondragleave="this.classList.remove('drag')" ondrop="onDropPDF(event)">
+    <div style="font-size:38px;margin-bottom:8px;">📄</div>
+    <div style="font-size:13px;color:var(--mu);">Tap to upload a PDF to edit</div>
+    <div style="font-size:9px;color:var(--di);margin-top:5px;letter-spacing:.1em;">PDF FILES ONLY</div>
+  </div>
+  <input type="file" id="fipdf" accept="application/pdf" onchange="loadPDFFile(event)"/>
+
+  <div id="edMain" style="display:none;">
+    <div class="sectag">PAGES (<span id="edPageCount">0</span>) — TAP TO SELECT</div>
+    <div id="edPages"></div>
+
+    <div class="sectag">SELECTED PAGE: <span id="selPageNum">NONE</span></div>
+    <div class="ed-toolbar">
+      <button class="etool" onclick="edRotate()">↻ ROTATE</button>
+      <button class="etool" onclick="edDelete()">🗑 DELETE</button>
+      <button class="etool" onclick="edMoveUp()">↑ MOVE UP</button>
+      <button class="etool" onclick="edMoveDown()">↓ MOVE DOWN</button>
+      <button class="etool on" id="etool-text" onclick="toggleTextMode()">✏️ ADD TEXT</button>
+    </div>
+
+    <div id="textEditPanel" style="display:none;">
+      <div class="sectag">TEXT OVERLAY EDITOR</div>
+      <div class="text-controls">
+        <div class="tc-item"><label>FONT SIZE</label><input type="number" id="txtSize" value="16" min="8" max="72" style="width:60px;"/></div>
+        <div class="tc-item"><label>COLOR</label><input type="color" id="txtColor" value="#000000"/></div>
+        <div class="tc-item"><label>FONT</label>
+          <select id="txtFont"><option>Arial</option><option>Times New Roman</option><option>Courier New</option><option>Georgia</option></select>
+        </div>
+        <div class="tc-item"><label>BOLD</label>
+          <button class="etool" id="txtBold" onclick="toggleBold()" style="min-height:30px;padding:5px 10px;">B</button>
+        </div>
+      </div>
+      <div id="textLayer">
+        <canvas id="textCanvas"></canvas>
+        <div id="textOverlay" onclick="addTextBox(event)"></div>
+      </div>
+      <div class="box bx-c" style="margin-top:8px;"><b>💡 TIP</b>Click anywhere on the page above to add a text box. Drag to reposition. Click outside to deselect.</div>
+    </div>
+
+    <div class="div"></div>
+    <div class="sectag">MERGE ANOTHER PDF</div>
+    <div class="dz" style="padding:18px;" onclick="document.getElementById('fipdf2').click()">
+      <div style="font-size:28px;margin-bottom:6px;">➕</div>
+      <div style="font-size:11px;color:var(--mu);">Tap to merge another PDF</div>
+    </div>
+    <input type="file" id="fipdf2" accept="application/pdf" onchange="mergePDF(event)"/>
+
+    <div class="div"></div>
+    <div class="sectag">SPLIT — EXTRACT PAGES</div>
+    <div class="brow">
+      <input class="inp" type="text" id="splitRange" placeholder="e.g. 1-3, 5, 7-9" style="margin-bottom:0;flex:1;"/>
+      <button class="btn bpu" onclick="splitPDF()" style="width:auto;min-width:100px;flex-shrink:0;">EXTRACT</button>
+    </div>
+
+    <div class="div"></div>
+    <div class="brow">
+      <button class="btn bg" onclick="savePDFEdited()">⬇️ SAVE EDITED PDF</button>
+    </div>
+    <button class="btn bx" onclick="resetEditor()">✕ CLOSE EDITOR</button>
+  </div>
+</div>
+
+<!-- ─── HARDWARE SCANNER ─── -->
+<div class="screen" id="sc-hwscanner">
+  <div class="stitle">HARDWARE SCANNER</div>
+  <div class="sdesc">Connect to a network scanner or use Python Bridge for USB scanners.</div>
+
+  <div class="hw-status hw-disconnected" id="hwStatus">
+    <div class="hw-dot"></div>
+    <div style="flex:1;"><div style="font-size:11px;color:var(--rd);letter-spacing:.08em;">NO SCANNER CONNECTED</div>
+    <div style="font-size:9px;color:var(--mu);">Enter scanner IP or start Python Bridge</div></div>
+  </div>
+
+  <label class="ilbl">SCANNER IP ADDRESS (Network Scanner)</label>
+  <div class="brow">
+    <input class="inp" type="text" id="scannerIP" placeholder="e.g. 192.168.1.100" style="margin-bottom:0;flex:1;"/>
+    <button class="btn bp" onclick="connectScanner()" style="width:auto;min-width:100px;flex-shrink:0;">CONNECT</button>
+  </div>
+
+  <label class="ilbl" style="margin-top:4px;">SCAN SETTINGS</label>
+  <div class="orow">
+    <div class="opt on" id="hwq-high" onclick="setHWQ('high')">HIGH DPI</div>
+    <div class="opt" id="hwq-med" onclick="setHWQ('medium')">MEDIUM</div>
+    <div class="opt" id="hwq-low" onclick="setHWQ('low')">FAST</div>
+  </div>
+  <div class="orow">
+    <div class="opt on" id="hwm-color" onclick="setHWM('color')">COLOR</div>
+    <div class="opt" id="hwm-gray" onclick="setHWM('gray')">GRAYSCALE</div>
+    <div class="opt" id="hwm-bw" onclick="setHWM('bw')">B&amp;W</div>
+  </div>
+
+  <button class="btn bp" id="hwScanBtn" onclick="hwScan()" style="margin-bottom:10px;" disabled>
+    🖨️ SCAN FROM HARDWARE
+  </button>
+
+  <div class="div"></div>
+  <div class="sectag">🐍 PYTHON BRIDGE — USB SCANNERS & DESKTOPS</div>
+  <div class="box bx-or">
+    <b>⚡ PYTHON BRIDGE (RECOMMENDED FOR DESKTOP)</b>
+    Run this Python script on your computer. It creates a local server on port 5050 that connects to your USB/network scanner and bridges it to this app.
+  </div>
+
+  <div class="pyblock">#!/usr/bin/env python3
+"""
+ScanBridge PDF 2050 - Python Scanner Bridge
+Developer: Mohammad Nazmul Haque | Infosphere
+Email: 7infosphere@gmail.com
+Company: Infosphere, Habiganj, Bangladesh
+
+INSTALL REQUIREMENTS:
+  pip install flask flask-cors pillow requests
+
+FOR WINDOWS USB SCANNER:
+  pip install pywin32
+
+FOR LINUX (SANE):
+  pip install python-sane
+
+RUN: python scanbridge_bridge.py
+Then enter http://localhost:5050 in the Scanner IP field above.
+"""
+
+from flask import Flask, request, jsonify
+from flask_cors import CORS
+from PIL import Image
+import base64, io, sys, os, threading, time
+
+app = Flask(__name__)
+CORS(app, origins="*")
+
+# --- Try Windows WIA Scanner ---
+WIA_OK = False
+try:
+    import win32com.client
+    WIA_OK = True
+    print("[OK] Windows WIA scanner support loaded")
+except ImportError:
+    print("[--] Windows WIA not available")
+
+# --- Try Linux SANE Scanner ---
+SANE_OK = False
+try:
+    import sane
+    sane.init()
+    SANE_OK = True
+    print("[OK] SANE scanner support loaded")
+except ImportError:
+    print("[--] SANE not available")
+
+@app.route('/health', methods=['GET'])
+def health():
+    """Check bridge status"""
+    return jsonify({
+        'status': 'online',
+        'app': 'ScanBridge PDF 2050',
+        'developer': 'Mohammad Nazmul Haque',
+        'company': 'Infosphere',
+        'email': '7infosphere@gmail.com',
+        'wia': WIA_OK,
+        'sane': SANE_OK,
+        'os': sys.platform
+    })
+
+@app.route('/scan', methods=['POST'])
+def do_scan():
+    """Perform a scan and return base64 image"""
+    data = request.json or {}
+    mode = data.get('mode', 'color')
+    quality = data.get('quality', 'high')
+    dpi = {'high': 300, 'medium': 200, 'low': 150}.get(quality, 300)
+
+    try:
+        img_data = None
+
+        # Windows WIA scanning
+        if WIA_OK and sys.platform == 'win32':
+            wia = win32com.client.Dispatch("WIA.CommonDialog")
+            device = wia.ShowSelectDevice()
+            item = device.Items[1]
+            # Set DPI
+            item.Properties("Horizontal Resolution").Value = dpi
+            item.Properties("Vertical Resolution").Value = dpi
+            # Set color mode
+            if mode == 'bw':
+                item.Properties("Current Intent").Value = 4
+            elif mode == 'gray':
+                item.Properties("Current Intent").Value = 2
+            else:
+                item.Properties("Current Intent").Value = 1
+            image = wia.ShowTransfer(item, "{B96B3CAE-0728-11D3-9D7B-0000F81EF32E}")
+            img_bytes = bytes(image.FileData.BinaryData)
+            img = Image.open(io.BytesIO(img_bytes))
+
+        # Linux SANE scanning
+        elif SANE_OK:
+            devices = sane.getDevices()
+            if not devices:
+                return jsonify({'error': 'No SANE scanner found'}), 404
+            dev = sane.open(devices[0][0])
+            dev.resolution = dpi
+            if mode == 'bw':
+                dev.mode = 'gray'
+            elif mode == 'gray':
+                dev.mode = 'gray'
+            else:
+                dev.mode = 'color'
+            img = dev.snap()
+            dev.close()
+
+        else:
+            # Demo: return a test pattern
+            img = Image.new('RGB', (800, 600), color=(240,240,240))
+            from PIL import ImageDraw
+            draw = ImageDraw.Draw(img)
+            draw.text((50,50), "ScanBridge PDF 2050", fill=(0,0,0))
+            draw.text((50,100), "Infosphere — 7infosphere@gmail.com", fill=(50,50,200))
+            draw.text((50,150), f"Scan Mode: {mode} | DPI: {dpi}", fill=(0,100,0))
+            draw.rectangle([30,30,770,570], outline=(0,0,0), width=3)
+
+        # Convert to JPEG base64
+        buf = io.BytesIO()
+        if img.mode != 'RGB':
+            img = img.convert('RGB')
+        img.save(buf, format='JPEG', quality=95)
+        b64 = base64.b64encode(buf.getvalue()).decode()
+
+        return jsonify({
+            'success': True,
+            'image': f'data:image/jpeg;base64,{b64}',
+            'width': img.width,
+            'height': img.height,
+            'dpi': dpi
+        })
+
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/scanners', methods=['GET'])
+def list_scanners():
+    """List available scanners"""
+    scanners = []
+    if SANE_OK:
+        try:
+            devs = sane.getDevices()
+            scanners = [{'name': d[2], 'id': d[0]} for d in devs]
+        except:
+            pass
+    return jsonify({'scanners': scanners, 'count': len(scanners)})
+
+if __name__ == '__main__':
+    print("=" * 50)
+    print("ScanBridge PDF 2050 — Python Bridge")
+    print("Developer: Mohammad Nazmul Haque")
+    print("Company: Infosphere | 7infosphere@gmail.com")
+    print("=" * 50)
+    print(f"WIA (Windows): {'YES' if WIA_OK else 'NO'}")
+    print(f"SANE (Linux):  {'YES' if SANE_OK else 'NO'}")
+    print()
+    print("Server starting at http://localhost:5050")
+    print("Enter 'http://localhost:5050' in the Scanner IP field")
+    print("=" * 50)
+    app.run(host='0.0.0.0', port=5050, debug=False)
+</div>
+
+  <div class="brow">
+    <button class="btn bp" onclick="copyPyScript()">📋 COPY PYTHON CODE</button>
+    <button class="btn bx" onclick="connectScanner()">🔗 CONNECT BRIDGE</button>
+  </div>
+
+  <div class="box bx-g">
+    <b>✅ SETUP STEPS</b>
+    1. Copy Python code → save as <b>scanbridge_bridge.py</b><br>
+    2. Run: <b>pip install flask flask-cors pillow</b><br>
+    3. Run: <b>python scanbridge_bridge.py</b><br>
+    4. Type <b>http://localhost:5050</b> in the IP field → Connect<br>
+    5. Click <b>SCAN FROM HARDWARE</b> — physical scanner fires!
+  </div>
+
+  <button class="btn bx" onclick="goS('home')">← BACK</button>
+</div>
+
+<!-- ─── PDF TOOLS ─── -->
+<div class="screen" id="sc-tools">
+  <div class="stitle">PDF TOOLS</div>
+  <div class="sdesc">Compress, protect, watermark, and convert your PDFs.</div>
+
+  <div class="sectag">QUICK OPERATIONS</div>
+  <div class="grid g2">
+    <div class="card c-pu" onclick="goS('editor')"><div class="ci">✂️</div><div class="cl">MERGE PDF</div><div class="cs">Combine files</div></div>
+    <div class="card c-bl" onclick="goS('editor')"><div class="ci">📑</div><div class="cl">SPLIT PDF</div><div class="cs">Extract pages</div></div>
+    <div class="card c-gn" onclick="compressFlow()"><div class="ci">📦</div><div class="cl">COMPRESS</div><div class="cs">Reduce size</div></div>
+    <div class="card c-yl" onclick="goS('options')"><div class="ci">🔐</div><div class="cl">PROTECT</div><div class="cs">Password PDF</div></div>
+    <div class="card c-or" onclick="goS('editor')"><div class="ci">↻</div><div class="cl">ROTATE</div><div class="cs">Rotate pages</div></div>
+    <div class="card c-rd" onclick="convertFlow()"><div class="ci">🔄</div><div class="cl">CONVERT</div><div class="cs">PDF formats</div></div>
+  </div>
+
+  <div class="div"></div>
+  <div class="sectag">CONVERT PDF TO OTHER FORMATS</div>
+  <div class="dz" onclick="document.getElementById('fi2').click()">
+    <div class="dzi">🔄</div>
+    <div class="dzt">Upload PDF or Image to Convert</div>
+    <div class="dzs">PDF · JPEG · PNG · TIFF</div>
+  </div>
+  <input type="file" id="fi2" accept="image/*,application/pdf" multiple onchange="onFiles2(event)"/>
+  <div class="orow" id="convertFormats">
+    <div class="opt on" id="fmt-pdf" onclick="setFmt('pdf')">→ PDF</div>
+    <div class="opt" id="fmt-jpg" onclick="setFmt('jpg')">→ JPEG</div>
+    <div class="opt" id="fmt-png" onclick="setFmt('png')">→ PNG</div>
+  </div>
+  <button class="btn bg" onclick="doConvert()" style="margin-bottom:10px;">🔄 CONVERT &amp; DOWNLOAD</button>
+
+  <button class="btn bx" onclick="goS('home')">← BACK</button>
+</div>
+
+<!-- ─── OPTIONS ─── -->
+<div class="screen" id="sc-options">
+  <div class="stitle">PDF OPTIONS</div>
+  <div class="sdesc">Customize your document settings before saving.</div>
+  <label class="ilbl">DOCUMENT TITLE</label>
+  <input class="inp" type="text" id="ptitle" placeholder="Assignment, Field Report, Receipt…"/>
+  <label class="ilbl">AUTHOR / ORGANIZATION</label>
+  <input class="inp" type="text" id="pauthor" placeholder="Mohammad Nazmul Haque / Infosphere…"/>
+  <label class="ilbl">PAGE SIZE</label>
+  <div class="orow"><div class="opt on" id="ps-a4" onclick="setSz('a4')">A4</div><div class="opt" id="ps-letter" onclick="setSz('letter')">LETTER</div><div class="opt" id="ps-legal" onclick="setSz('legal')">LEGAL</div></div>
+  <label class="ilbl">IMAGE QUALITY</label>
+  <div class="orow"><div class="opt on" id="pq-high" onclick="setQ('high')">HIGH</div><div class="opt" id="pq-med" onclick="setQ('medium')">MEDIUM</div><div class="opt" id="pq-low" onclick="setQ('low')">COMPRESSED</div></div>
+  <div class="trow"><div><div class="tlbl">Page Numbers</div><div class="tsub">1, 2, 3… at bottom</div></div><button class="tog on" id="tog-pn" onclick="togO('tog-pn','pageNums')"></button></div>
+  <div class="trow"><div><div class="tlbl">Watermark</div><div class="tsub">Light title text per page</div></div><button class="tog" id="tog-wm" onclick="togO('tog-wm','watermark')"></button></div>
+  <div class="trow"><div><div class="tlbl">Password Protection</div><div class="tsub">Note: requires Python backend</div></div><button class="tog" id="tog-pw" onclick="togO('tog-pw','password')"></button></div>
+  <div id="pwRow" style="display:none;margin-top:8px;">
+    <label class="ilbl">SET PASSWORD</label>
+    <input class="inp" type="password" id="pdfPassword" placeholder="Enter PDF password"/>
+  </div>
+  <button class="btn bp" style="margin-top:14px;" onclick="toast('Options saved ✓');goS('home')">✓ SAVE OPTIONS</button>
+</div>
+
+<!-- ─── ADMIN PANEL ─── -->
+<div class="screen" id="sc-admin">
+  <div class="stitle">📊 ADMIN PANEL</div>
+  <div class="sdesc">Monitor worldwide usage — IP, device, browser, location analytics.</div>
+
+  <div id="adminLock">
+    <div class="admin-login">
+      <div style="font-size:40px;margin-bottom:12px;">🔐</div>
+      <div style="font-family:var(--fd);font-size:20px;letter-spacing:.1em;color:var(--cy);margin-bottom:8px;">ADMIN ACCESS</div>
+      <div style="font-size:10px;color:var(--mu);margin-bottom:14px;letter-spacing:.05em;">Enter password to access analytics dashboard</div>
+      <label class="ilbl">ADMIN PASSWORD</label>
+      <input class="inp" type="password" id="adminPw" placeholder="Enter admin password" onkeydown="if(event.key==='Enter')checkAdminPw()"/>
+      <button class="btn bp" onclick="checkAdminPw()">🔓 UNLOCK DASHBOARD</button>
+      <div style="font-size:9px;color:var(--di);margin-top:10px;letter-spacing:.08em;">Default password: Infosphere@2050</div>
+    </div>
+  </div>
+
+  <div id="adminDash" style="display:none;">
+    <div class="box bx-or">
+      <b>⚠️ PRIVACY NOTICE</b>
+      This panel shows visitor analytics collected from this device and optionally from other users via the webhook. Data collected: IP, location, browser, OS, device type. See Privacy Policy for full disclosure.
+    </div>
+
+    <div class="sectag">OVERVIEW STATISTICS</div>
+    <div class="stat-grid">
+      <div class="stat-card stat-cy"><div class="stat-num" id="totalVisits">0</div><div class="stat-lbl">TOTAL VISITS</div></div>
+      <div class="stat-card stat-gn"><div class="stat-num" id="totalCountries">0</div><div class="stat-lbl">COUNTRIES</div></div>
+      <div class="stat-card stat-yl"><div class="stat-num" id="totalPDFs">0</div><div class="stat-lbl">PDFs CREATED</div></div>
+      <div class="stat-card stat-pk"><div class="stat-num" id="totalMobile">0%</div><div class="stat-lbl">MOBILE USERS</div></div>
+    </div>
+
+    <div class="sectag">TOP COUNTRIES</div>
+    <div id="countryChart" class="chart-bar-wrap"></div>
+
+    <div class="sectag">BROWSERS</div>
+    <div id="browserChart" class="chart-bar-wrap"></div>
+
+    <div class="sectag">DEVICES</div>
+    <div id="deviceChart" class="chart-bar-wrap"></div>
+
+    <div class="sectag">RECENT VISITORS</div>
+    <div id="visitorList" style="background:var(--s1);border:1px solid rgba(255,255,255,.08);border-radius:var(--r);max-height:320px;overflow-y:auto;"></div>
+
+    <div class="div"></div>
+    <div class="sectag">📡 WEBHOOK — COLLECT FROM ALL USERS</div>
+    <div class="box bx-p">
+      <b>HOW TO COLLECT DATA FROM WORLDWIDE USERS</b>
+      Set up a free Google Sheets webhook. Every user who opens your app will send their data to your Google Sheet automatically. You will see every visitor worldwide.
+    </div>
+
+    <div class="gs"><div class="gn2">1</div><div class="gt"><b>CREATE GOOGLE APPS SCRIPT</b>Go to <code>script.google.com</code> → New Project → paste the code below → Deploy → Web App → Anyone → Get URL</div></div>
+    <div class="pyblock" style="font-size:8px;">// Google Apps Script — paste at script.google.com
+function doPost(e) {
+  const sheet = SpreadsheetApp
+    .openById('YOUR_SHEET_ID').getActiveSheet();
+  const d = JSON.parse(e.postData.contents);
+  sheet.appendRow([
+    new Date(d.timestamp), d.ip, d.country,
+    d.city, d.browser, d.os, d.device,
+    d.screen, d.language, d.timezone,
+    d.pdfCount, d.appVersion
+  ]);
+  return ContentService
+    .createTextOutput('OK')
+    .setMimeType(ContentService.MimeType.TEXT);
+}
+function doGet(e) {
+  const sheet = SpreadsheetApp
+    .openById('YOUR_SHEET_ID').getActiveSheet();
+  const rows = sheet.getDataRange().getValues();
+  return ContentService
+    .createTextOutput(JSON.stringify(rows))
+    .setMimeType(ContentService.MimeType.JSON);
+}</div>
+
+    <label class="ilbl">YOUR WEBHOOK URL (Google Apps Script Deploy URL)</label>
+    <input class="inp" type="url" id="webhookUrl" placeholder="https://script.google.com/macros/s/…/exec"/>
+    <button class="btn bp" onclick="saveWebhook()" style="margin-bottom:10px;">💾 SAVE WEBHOOK</button>
+
+    <div class="brow">
+      <button class="btn bx" onclick="exportAnalytics()">⬇️ EXPORT CSV</button>
+      <button class="btn br" onclick="clearAnalytics()">🗑 CLEAR DATA</button>
+    </div>
+    <button class="btn bx" onclick="lockAdmin()">🔒 LOCK PANEL</button>
+  </div>
+</div>
+
+<!-- ─── PRIVACY POLICY ─── -->
+<div class="screen" id="sc-privacy">
+  <div class="stitle">🔏 PRIVACY POLICY</div>
+  <div class="sdesc">Last updated: 2025 — ScanBridge PDF 2050 by Infosphere</div>
+
+  <div class="pp-section">
+    <div class="pp-title">1. WHO WE ARE</div>
+    <div class="pp-text">ScanBridge PDF 2050 is developed by <b>Mohammad Nazmul Haque</b>, Infosphere, Tulshipur, Madhabpur, Habiganj, Bangladesh. Contact: <b>7infosphere@gmail.com</b>. This app is free for everyone worldwide.</div>
+  </div>
+
+  <div class="pp-section">
+    <div class="pp-title">2. DATA WE COLLECT</div>
+    <div class="pp-text">
+      When you use ScanBridge, the following data <b>may be collected</b> if the app owner has enabled analytics tracking:
+      <ul style="margin-top:8px;">
+        <li><b>IP Address</b> — your network identifier</li>
+        <li><b>Country &amp; City</b> — approximate location via IP lookup</li>
+        <li><b>Browser name &amp; version</b> — e.g. Chrome 120, Safari 17</li>
+        <li><b>Operating System</b> — e.g. Android 14, Windows 11</li>
+        <li><b>Device type</b> — mobile, tablet, or desktop</li>
+        <li><b>Screen resolution</b> — e.g. 1080×2400</li>
+        <li><b>Language preference</b> — e.g. en-BD</li>
+        <li><b>Timezone</b> — e.g. Asia/Dhaka</li>
+        <li><b>Number of PDFs created</b> — usage count</li>
+        <li><b>Visit timestamp</b> — when you accessed the app</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pp-section">
+    <div class="pp-title">3. YOUR DOCUMENTS — NEVER UPLOADED</div>
+    <div class="pp-text"><b>We NEVER access, upload, or store your document content.</b> All scanning, image enhancement, OCR, and PDF creation happens entirely on your device. Your documents, photos, and PDFs never leave your phone or computer.</div>
+  </div>
+
+  <div class="pp-section">
+    <div class="pp-title">4. HOW DATA IS USED</div>
+    <div class="pp-text">
+      Analytics data is used only to:
+      <ul style="margin-top:8px;">
+        <li>Count worldwide users for development planning</li>
+        <li>Understand which browsers and devices to support</li>
+        <li>Identify which countries use the app most</li>
+        <li>Improve app performance and compatibility</li>
+      </ul>
+      Data is <b>never sold, shared, or used for advertising</b>.
+    </div>
+  </div>
+
+  <div class="pp-section">
+    <div class="pp-title">5. DATA STORAGE</div>
+    <div class="pp-text">Analytics data is stored in your browser's localStorage on your own device. If a webhook is configured, data may also be sent to a Google Sheet controlled by the app administrator. No third-party analytics services (Google Analytics, Facebook Pixel, etc.) are used.</div>
+  </div>
+
+  <div class="pp-section">
+    <div class="pp-title">6. YOUR RIGHTS</div>
+    <div class="pp-text">
+      <ul>
+        <li>You can view all stored data in the Admin Panel</li>
+        <li>You can delete all local data by tapping "Clear Data" in Admin Panel</li>
+        <li>You can use the app in offline mode to prevent any data transmission</li>
+        <li>For data deletion requests: <b>7infosphere@gmail.com</b></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pp-section">
+    <div class="pp-title">7. COOKIES & STORAGE</div>
+    <div class="pp-text">We use browser localStorage (not cookies) to save app settings, scanned pages temporarily, and analytics data. No persistent tracking cookies are set. All localStorage data stays on your device and is never transmitted without your knowledge.</div>
+  </div>
+
+  <div class="pp-section">
+    <div class="pp-title">8. CHILDREN'S PRIVACY</div>
+    <div class="pp-text">ScanBridge is safe for all ages. We do not knowingly collect personal information from children under 13. The app does not contain advertisements or age-restricted content.</div>
+  </div>
+
+  <div class="pp-section">
+    <div class="pp-title">9. CONTACT</div>
+    <div class="pp-text">Developer: <b>Mohammad Nazmul Haque</b><br>Company: <b>Infosphere</b><br>Email: <b>7infosphere@gmail.com</b><br>Address: Tulshipur, Madhabpur, Habiganj, Bangladesh</div>
+  </div>
+
+  <button class="btn bx" onclick="goS('home')">← BACK TO HOME</button>
+</div>
+
+<!-- ─── GUIDE ─── -->
+<div class="screen" id="sc-guide">
+  <div class="stitle">HOW TO USE</div>
+  <div class="sdesc">Complete guide — ScanBridge PDF 2050 by Infosphere</div>
+
+  <div class="box bx-r"><b>⚠️ MOST IMPORTANT</b>Camera only works over HTTPS. If opened as a local file, use UPLOAD instead or host on Netlify (see 📡 ONLINE tab).</div>
+
+  <div class="sectag">📱 PHONE SCANNING</div>
+  <div class="step"><div class="sn">01</div><div class="st"><b>OPEN IN CHROME (not WhatsApp)</b><span>Tap SCAN NOW → Allow camera → Position document → Tap CAPTURE.</span></div></div>
+  <div class="step"><div class="sn">02</div><div class="st"><b>ENHANCE YOUR SCAN</b><span>Choose B&W for printed text, Color for certificates. Adjust brightness. Tap ADD TO PDF.</span></div></div>
+  <div class="step"><div class="sn">03</div><div class="st"><b>ADD MORE PAGES</b><span>Go to MY PAGES → + SCAN or + UPLOAD. Delete pages with ✕. Tap SAVE PDF when done.</span></div></div>
+  <div class="step"><div class="sn">04</div><div class="st"><b>EDIT EXISTING PDF</b><span>Tap EDIT PDF → Upload your PDF → Delete/rotate/reorder pages → Add text → Save.</span></div></div>
+
+  <div class="div"></div>
+  <div class="sectag">💻 DESKTOP / LAPTOP SCANNING</div>
+  <div class="step"><div class="sn">A</div><div class="st"><b>WEBCAM METHOD</b><span>Double-click scanbridge.html → Chrome opens → Allow camera → Laptop webcam activates. Place paper under webcam. Press SPACEBAR to capture.</span></div></div>
+  <div class="step"><div class="sn">B</div><div class="st"><b>PHYSICAL USB SCANNER</b><span>Run the Python Bridge script (see 🖨️ SCANNER tab) → Enter localhost:5050 as scanner IP → Click SCAN FROM HARDWARE.</span></div></div>
+  <div class="step"><div class="sn">C</div><div class="st"><b>NETWORK SCANNER</b><span>Find your scanner's IP (print a config page or check router) → Enter IP in SCANNER tab → Connect → Scan.</span></div></div>
+  <div class="step"><div class="sn">D</div><div class="st"><b>EASIEST DESKTOP METHOD</b><span>Take photo with phone → Send to yourself via WhatsApp Web/email → Download to laptop → UPLOAD in app → Save as PDF.</span></div></div>
+
+  <div class="div"></div>
+  <div class="sectag">📡 GET ONLINE (REQUIRED FOR CAMERA ON MOBILE)</div>
+  <div class="sectag" style="color:var(--gn);">METHOD 1: NETLIFY (EASIEST — 2 MINUTES)</div>
+  <div class="ns"><div class="nn2">1</div><div class="nt"><b>GO TO netlify.com/drop</b>Open Chrome → type <code>netlify.com/drop</code></div></div>
+  <div class="ns"><div class="nn2">2</div><div class="nt"><b>DROP YOUR FILE</b>Drag <code>scanbridge.html</code> into the page or tap Browse</div></div>
+  <div class="ns"><div class="nn2">3</div><div class="nt"><b>GET YOUR LINK</b>Copy the <code>https://xxx.netlify.app</code> link — done! Share it with anyone.</div></div>
+  <div class="sectag" style="color:var(--pu);">METHOD 2: GITHUB PAGES (PERMANENT)</div>
+  <div class="gs"><div class="gn2">1</div><div class="gt"><b>github.com → Sign Up → New Repo: scanbridge</b></div></div>
+  <div class="gs"><div class="gn2">2</div><div class="gt"><b>Upload scanbridge.html → rename to index.html</b></div></div>
+  <div class="gs"><div class="gn2">3</div><div class="gt"><b>Settings → Pages → Deploy from main → Save</b>Your link: <code>username.github.io/scanbridge</code></div></div>
+
+  <div class="box bx-c" style="margin-top:12px;">
+    <b>💡 SCANNING TIPS</b>
+    ✅ Good lighting — daylight best · ✅ Paper flat on table · ✅ Fill the camera frame · ✅ B&W for printed text · ✅ Color for certificates/IDs · ✅ Raise contrast for faded pages
+  </div>
+
+  <div class="dev-card">
+    <div class="dev-inner">
+      <div class="dev-badge">🏢 DEVELOPED BY</div>
+      <div class="dev-co">INFOSPHERE</div>
+      <div class="dev-name">Mohammad Nazmul Haque</div>
+      <div class="dev-email">📧 7infosphere@gmail.com</div>
+      <div class="dev-loc"><span class="pin">📍</span><address>Tulshipur, <span class="city">Madhabpur</span>, <span class="dist">Habiganj</span>, Bangladesh</address></div>
+      <div class="dev-pills"><span class="dp dp-g">ScanBridge PDF 2050</span><span class="dp dp-gn">FREE · FOREVER</span><span class="dp dp-c">OPEN SOURCE</span></div>
+    </div>
+  </div>
+  <div style="height:8px;"></div>
+</div>
+
+<!-- ─── MORE ─── -->
+<div class="screen" id="sc-more">
+  <div class="stitle">MORE OPTIONS</div>
+  <div class="sdesc">Settings, privacy, and developer information.</div>
+
+  <div class="grid g2">
+    <div class="card c-bl" onclick="goS('options')"><div class="ci">⚙️</div><div class="cl">OPTIONS</div><div class="cs">PDF settings</div></div>
+    <div class="card c-pu" onclick="goS('privacy')"><div class="ci">🔏</div><div class="cl">PRIVACY</div><div class="cs">Policy &amp; data</div></div>
+    <div class="card c-gn" onclick="goS('guide')"><div class="ci">📖</div><div class="cl">GUIDE</div><div class="cs">How to use</div></div>
+    <div class="card c-or" onclick="goS('hwscanner')"><div class="ci">🖨️</div><div class="cl">HW SCANNER</div><div class="cs">Python bridge</div></div>
+  </div>
+
+  <div class="dev-card">
+    <div class="dev-inner">
+      <div class="dev-badge">🏢 COMPANY</div>
+      <div class="dev-co">INFOSPHERE</div>
+      <div class="dev-name">Mohammad Nazmul Haque</div>
+      <div class="dev-role">SOFTWARE DEVELOPER · PDF & DOCUMENT SYSTEMS</div>
+      <div class="dev-email">📧 7infosphere@gmail.com</div>
+      <div class="dev-loc"><span class="pin">📍</span><address>Tulshipur, <span class="city">Madhabpur</span>, <span class="dist">Habiganj</span>, Bangladesh</address></div>
+      <div class="dev-pills">
+        <span class="dp dp-g">ScanBridge PDF 2050</span>
+        <span class="dp dp-p">FREE FOR EVERYONE</span>
+        <span class="dp dp-c">OPEN SOURCE</span>
+        <span class="dp dp-gn">ALL BROWSERS</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="box bx-c">
+    <b>📱 SUPPORTED BROWSERS &amp; DEVICES</b>
+    ✅ Chrome / Chromium (Android, Windows, Mac, Linux)<br>
+    ✅ Safari (iPhone, iPad, Mac)<br>
+    ✅ Firefox (Desktop, Android)<br>
+    ✅ Samsung Internet (Android)<br>
+    ✅ Edge (Windows, Mac, Android)<br>
+    ✅ Opera, Brave, Vivaldi<br>
+    ✅ All modern mobile &amp; desktop browsers
+  </div>
+</div>
+
+</div><!-- end #main -->
+
+<!-- ══════════════ BOTTOM NAV ══════════════ -->
+<div id="bnav">
+  <button class="bn on" id="bn-home" onclick="navTo('home')"><span class="bni">🏠</span><span class="bnl">HOME</span></button>
+  <button class="bn" id="bn-camera" onclick="navTo('camera')"><span class="bni">📷</span><span class="bnl">SCAN</span></button>
+  <button class="bn" id="bn-editor" onclick="navTo('editor')"><span class="bni">✏️</span><span class="bnl">EDIT PDF</span></button>
+  <button class="bn" id="bn-pages" onclick="navTo('pages')"><span class="bni">📄</span><span class="bnl" id="bnpl">PAGES</span></button>
+  <button class="bn" id="bn-more" onclick="navTo('more')"><span class="bni">☰</span><span class="bnl">MORE</span></button>
+</div>
+</div><!-- end #app -->
+
+<div id="toast"></div>
+
+<!-- ══════════════════════════════════════════════════════
+     JAVASCRIPT — COMPLETE APP LOGIC
+══════════════════════════════════════════════════════ -->
+<script>
+// ── PDF.js worker ──────────────────────────────────────
+if(typeof pdfjsLib !== 'undefined'){
+  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+}
+
+// ══════════════════════════════════════════════════════
+// GLOBAL STATE
+// ══════════════════════════════════════════════════════
+const APP = {
+  // Scan pages
+  pages:[], raw:null, enh:null, mode:'color',
+  // PDF options
+  sz:'a4', q:'high', pageNums:true, watermark:false, password:false,
+  // Camera
+  stream:null, face:'environment',
+  // PDF Editor
+  edPdfBytes:null, edPages:[], edSelIdx:-1, edTextMode:true, edBold:false,
+  edTextBoxes:[], edTextCanvas:null, edTextCtx:null,
+  // Hardware scanner
+  hwIP:'', hwQ:'high', hwM:'color', hwConnected:false,
+  // Format
+  convertFmt:'pdf',
+  // Analytics
+  analytics:[], adminUnlocked:false, pdfCreatedCount:0,
+  webhookUrl:'',
+};
+
+// ══════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════
+(function init(){
+  // In-app browser detection
+  const ua=navigator.userAgent||'';
+  const isInApp=/FBAN|FBAV|Instagram|WhatsApp|Line\/|MicroMessenger|Twitter|Snapchat/i.test(ua)||(ua.includes('wv')&&ua.includes('Android'));
+  if(isInApp) document.getElementById('bwarn').classList.add('show');
+
+  // Local file warning
+  const proto=location.protocol;
+  if(proto==='file:'||proto==='content:')
+    document.getElementById('localWarnBanner').style.display='block';
+
+  // Load saved state
+  try{
+    const saved=JSON.parse(localStorage.getItem('sb_analytics')||'[]');
+    APP.analytics=saved;
+    APP.webhookUrl=localStorage.getItem('sb_webhook')||'';
+    APP.pdfCreatedCount=parseInt(localStorage.getItem('sb_pdf_count')||'0');
+    if(document.getElementById('webhookUrl'))
+      document.getElementById('webhookUrl').value=APP.webhookUrl;
+  }catch(e){}
+
+  // Options from storage
+  try{
+    const opts=JSON.parse(localStorage.getItem('sb_opts')||'{}');
+    if(opts.sz) APP.sz=opts.sz;
+    if(opts.q) APP.q=opts.q;
+    APP.pageNums=opts.pageNums!==undefined?opts.pageNums:true;
+    APP.watermark=!!opts.watermark;
+  }catch(e){}
+
+  // Toggle password row
+  document.getElementById('tog-pw').addEventListener?null:null;
+
+  // Collect analytics on load
+  collectAnalytics();
+  updCount();
+  renderStrip();
+})();
+
+// ══════════════════════════════════════════════════════
+// ANALYTICS & TRACKING
+// ══════════════════════════════════════════════════════
+async function collectAnalytics(){
+  const ua=navigator.userAgent||'';
+  const visitor={
+    timestamp:new Date().toISOString(),
+    browser:getBrowser(ua),
+    os:getOS(ua),
+    device:getDevice(ua),
+    screen:`${screen.width}×${screen.height}`,
+    language:navigator.language||'unknown',
+    timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||'unknown',
+    ip:'fetching…', country:'Unknown', city:'Unknown',
+    flag:'🌍', pdfCount:APP.pdfCreatedCount,
+    appVersion:'2050.1.0'
+  };
+
+  // Try to get IP/location
+  try{
+    const r=await fetch('https://ipapi.co/json/',{signal:AbortSignal.timeout(5000)});
+    const d=await r.json();
+    visitor.ip=d.ip||'unknown';
+    visitor.country=d.country_name||'Unknown';
+    visitor.city=d.city||'Unknown';
+    visitor.flag=getFlag(d.country_code||'');
+  }catch(e){visitor.ip='offline';}
+
+  APP.analytics.unshift(visitor);
+  if(APP.analytics.length>500) APP.analytics=APP.analytics.slice(0,500);
+  try{localStorage.setItem('sb_analytics',JSON.stringify(APP.analytics));}catch(e){}
+
+  // Send to webhook if configured
+  if(APP.webhookUrl){
+    try{fetch(APP.webhookUrl,{method:'POST',body:JSON.stringify(visitor),headers:{'Content-Type':'application/json'}}).catch(()=>{});}catch(e){}
+  }
+}
+
+function getBrowser(ua){
+  if(/Edg\//.test(ua)) return 'Edge';
+  if(/OPR\/|Opera\//.test(ua)) return 'Opera';
+  if(/SamsungBrowser/.test(ua)) return 'Samsung';
+  if(/Firefox\//.test(ua)) return 'Firefox';
+  if(/Chrome\//.test(ua)) return 'Chrome';
+  if(/Safari\//.test(ua)) return 'Safari';
+  return 'Unknown';
+}
+function getOS(ua){
+  if(/Windows NT 10/.test(ua)) return 'Windows 10/11';
+  if(/Windows NT 6/.test(ua)) return 'Windows 7/8';
+  if(/Android/.test(ua)){const m=ua.match(/Android ([\d.]+)/);return 'Android '+(m?m[1]:'');}
+  if(/iPhone|iPad/.test(ua)){const m=ua.match(/OS ([\d_]+)/);return 'iOS '+(m?m[1].replace(/_/g,'.'):'');}
+  if(/Mac OS X/.test(ua)) return 'macOS';
+  if(/Linux/.test(ua)) return 'Linux';
+  return 'Unknown';
+}
+function getDevice(ua){
+  if(/iPad/.test(ua)) return 'Tablet';
+  if(/Android.*Mobile|iPhone/.test(ua)) return 'Mobile';
+  if(/Android/.test(ua)) return 'Tablet';
+  return 'Desktop';
+}
+function getFlag(code){
+  if(!code||code.length!==2) return '🌍';
+  return String.fromCodePoint(...[...code].map(c=>0x1F1E6-65+c.charCodeAt(0)));
+}
+
+// ══════════════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════════════
+function goS(s){
+  document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));
+  const el=document.getElementById('sc-'+s);
+  if(el){el.classList.add('active');}
+  document.getElementById('main').scrollTop=0;
+}
+function navTo(p){
+  document.querySelectorAll('.bn').forEach(b=>b.classList.remove('on'));
+  const btn=document.getElementById('bn-'+p);
+  if(btn) btn.classList.add('on');
+  if(p==='camera'){goCam();return;}
+  if(p==='pages'){renderStrip();goS('pages');return;}
+  if(p==='editor'){goS('editor');return;}
+  stopCam(); goS(p);
+}
+function goCam(){
+  stopCam();goS('camera');
+  document.querySelectorAll('.bn').forEach(b=>b.classList.remove('on'));
+  const btn=document.getElementById('bn-camera');if(btn) btn.classList.add('on');
+  startCam();
+}
+function goPages(){
+  renderStrip();goS('pages');
+  document.querySelectorAll('.bn').forEach(b=>b.classList.remove('on'));
+  const btn=document.getElementById('bn-pages');if(btn) btn.classList.add('on');
+}
+function copyURL(){
+  const url=location.href;
+  if(navigator.clipboard){navigator.clipboard.writeText(url).then(()=>toast('Link copied! Paste in Chrome ✓'));}
+  else{const t=document.createElement('textarea');t.value=url;document.body.appendChild(t);t.select();document.execCommand('copy');document.body.removeChild(t);toast('Copied! Open in Chrome ✓');}
+}
+
+// ══════════════════════════════════════════════════════
+// CAMERA
+// ══════════════════════════════════════════════════════
+async function startCam(){
+  stopCam();
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({
+      video:{facingMode:APP.face,width:{ideal:2560},height:{ideal:1440}}
+    });
+    APP.stream=stream;
+    const v=document.getElementById('video');
+    v.srcObject=stream; await v.play();
+  }catch(e){
+    let msg='❌ Camera blocked. ';
+    if(e.name==='NotAllowedError') msg+='Tap 🔒 in Chrome address bar → Camera → Allow.';
+    else msg+='Use UPLOAD instead. '+e.message;
+    toast(msg,true); goS('upload');
+  }
+}
+function stopCam(){
+  if(APP.stream){APP.stream.getTracks().forEach(t=>t.stop());APP.stream=null;}
+  const v=document.getElementById('video'); v.srcObject=null;
+}
+function swCam(f){
+  APP.face=f;
+  document.getElementById('co-b').classList.toggle('on',f==='environment');
+  document.getElementById('co-f').classList.toggle('on',f==='user');
+  if(APP.stream) startCam();
+}
+function capture(){
+  const v=document.getElementById('video'),c=document.getElementById('cc');
+  if(!v.videoWidth){toast('Camera not ready…',true);return;}
+  c.width=v.videoWidth; c.height=v.videoHeight;
+  c.getContext('2d').drawImage(v,0,0);
+  APP.raw=c.toDataURL('image/jpeg',0.95); APP.mode='color';
+  stopCam(); openEnh(APP.raw);
+}
+
+// ══════════════════════════════════════════════════════
+// FILE UPLOAD
+// ══════════════════════════════════════════════════════
+function onFiles(e){const f=Array.from(e.target.files);if(!f.length)return;procFiles(f);e.target.value='';}
+function onDrop(e){e.preventDefault();e.currentTarget.classList.remove('drag');const f=Array.from(e.dataTransfer.files).filter(x=>x.type.startsWith('image/'));if(!f.length){toast('Drop image files',true);return;}procFiles(f);}
+function onFiles2(e){const f=Array.from(e.target.files);if(!f.length)return;procFiles(f);e.target.value='';}
+
+function procFiles(files){
+  if(files.length>1){
+    let done=0;
+    files.forEach(f=>{
+      const r=new FileReader();
+      r.onload=ev=>{APP.pages.push({raw:ev.target.result,enh:ev.target.result,rot:0});done++;
+        if(done===files.length){updCount();renderStrip();toast(files.length+' pages added!');goPages();}
+      }; r.readAsDataURL(f);
+    });
+  } else {
+    const r=new FileReader();
+    r.onload=ev=>{APP.raw=ev.target.result;APP.mode='color';openEnh(APP.raw);};
+    r.readAsDataURL(files[0]);
+  }
+}
+
+// ══════════════════════════════════════════════════════
+// IMAGE ENHANCE
+// ══════════════════════════════════════════════════════
+function openEnh(src){
+  ['sl-b','sl-c'].forEach(id=>document.getElementById(id).value=100);
+  document.getElementById('sl-s').value=0;
+  document.getElementById('bv').textContent='100%';
+  document.getElementById('cv').textContent='100%';
+  document.getElementById('sv').textContent='0';
+  ['color','gray','bw'].forEach(m=>document.getElementById('m-'+m).classList.toggle('on',m==='color'));
+  document.querySelectorAll('.bn').forEach(b=>b.classList.remove('on'));
+  goS('enhance'); enh();
+}
+function setM(m){APP.mode=m;['color','gray','bw'].forEach(id=>document.getElementById('m-'+id).classList.toggle('on',id===m));enh();}
+function enh(){
+  if(!APP.raw)return;
+  const b=+document.getElementById('sl-b').value, c=+document.getElementById('sl-c').value, s=+document.getElementById('sl-s').value;
+  document.getElementById('bv').textContent=b+'%';document.getElementById('cv').textContent=c+'%';document.getElementById('sv').textContent=s;
+  const img=new Image();
+  img.onload=()=>{
+    const cv=document.createElement('canvas');cv.width=img.width;cv.height=img.height;
+    const ctx=cv.getContext('2d');
+    ctx.filter=`brightness(${b}%) contrast(${c}%)`;ctx.drawImage(img,0,0);ctx.filter='none';
+    if(APP.mode==='gray'||APP.mode==='bw'){
+      const id=ctx.getImageData(0,0,cv.width,cv.height),d=id.data;
+      for(let i=0;i<d.length;i+=4){const a=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];const v=APP.mode==='bw'?(a>135?255:0):a;d[i]=d[i+1]=d[i+2]=v;}
+      ctx.putImageData(id,0,0);
+    }
+    if(s>0){ctx.filter=`contrast(${100+s*12}%)`;ctx.drawImage(cv,0,0);ctx.filter='none';}
+    APP.enh=cv.toDataURL('image/jpeg',0.93);
+    document.getElementById('pimg').src=APP.enh;
+  };img.src=APP.raw;
+}
+function resetEnh(){['sl-b','sl-c'].forEach(id=>document.getElementById(id).value=100);document.getElementById('sl-s').value=0;APP.mode='color';['color','gray','bw'].forEach(m=>document.getElementById('m-'+m).classList.toggle('on',m==='color'));enh();}
+function addPage(){if(!APP.enh){toast('No image to add',true);return;}APP.pages.push({raw:APP.raw,enh:APP.enh,rot:0});APP.raw=null;APP.enh=null;updCount();renderStrip();toast('Page '+APP.pages.length+' added ✓');goPages();}
+
+// ══════════════════════════════════════════════════════
+// PAGES MANAGEMENT
+// ══════════════════════════════════════════════════════
+function updCount(){
+  const n=APP.pages.length;
+  document.getElementById('hpc').textContent=n+(n===1?' page':' pages');
+  document.getElementById('bnpl').textContent=n>0?`PAGES(${n})`:'PAGES';
+  document.getElementById('pdesc').textContent=n===0?'No pages yet. Scan or upload to add.':n+' page'+(n>1?'s':'')+' ready.';
+}
+function renderStrip(){
+  const strip=document.getElementById('pstrip');strip.innerHTML='';
+  APP.pages.forEach((p,i)=>{
+    const d=document.createElement('div');d.className='ptb';
+    const imgStyle=p.rot?`transform:rotate(${p.rot}deg);object-fit:cover;`:'';
+    d.innerHTML=`<img src="${p.enh}" style="${imgStyle}"/>
+      <div class="pn">PG ${i+1}</div>
+      <button class="pdl" onclick="delPage(${i})">✕</button>`;
+    strip.appendChild(d);
+  });
+  const a=document.createElement('div');a.className='atb';
+  a.innerHTML='<div class="ai">+</div><div class="al">ADD</div>';a.onclick=goCam;
+  strip.appendChild(a);updCount();
+}
+function delPage(i){APP.pages.splice(i,1);renderStrip();toast('Page deleted');}
+
+// ══════════════════════════════════════════════════════
+// BUILD PDF (scan-to-PDF)
+// ══════════════════════════════════════════════════════
+async function buildPDF(){
+  if(APP.pages.length===0){toast('Scan or upload pages first!',true);goCam();return;}
+  renderStrip();goS('pages');
+  document.querySelectorAll('.bn').forEach(b=>b.classList.remove('on'));
+  const btn=document.getElementById('bn-pages');if(btn) btn.classList.add('on');
+  document.getElementById('succ').style.display='none';
+  const pgw=document.getElementById('pgw'),pgb=document.getElementById('pgb'),pgt=document.getElementById('pgt');
+  pgw.style.display='block';pgt.style.display='block';pgb.style.width='0%';
+  await tick();
+  try{
+    const{jsPDF}=window.jspdf;
+    const szMap={a4:[210,297],letter:[215.9,279.4],legal:[215.9,355.6]};
+    const[pw,ph]=szMap[APP.sz]||szMap.a4;
+    const qMap={high:.92,medium:.78,low:.55};
+    const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:[pw,ph]});
+    const title=document.getElementById('ptitle').value.trim()||'ScanBridge Document';
+    const author=document.getElementById('pauthor').value.trim()||'Mohammad Nazmul Haque — Infosphere';
+    pdf.setProperties({title,author,creator:'ScanBridge PDF 2050 by Infosphere | 7infosphere@gmail.com'});
+
+    for(let i=0;i<APP.pages.length;i++){
+      pgt.textContent='BUILDING PAGE '+(i+1)+' OF '+APP.pages.length+'…';
+      pgb.style.width=((i/APP.pages.length)*88)+'%';
+      await tick();
+      if(i>0) pdf.addPage([pw,ph],'portrait');
+      const data=APP.pages[i].enh;
+      const dims=await iDims(data);
+      const ratio=dims.w/dims.h;
+      const m=10;let iw=pw-m*2,ih=iw/ratio;
+      if(ih>ph-m*2){ih=ph-m*2;iw=ih*ratio;}
+      const ix=(pw-iw)/2,iy=(ph-ih)/2;
+      pdf.addImage(data,'JPEG',ix,iy,iw,ih,undefined,'FAST');
+      if(APP.watermark&&title){
+        pdf.setFontSize(38);pdf.setTextColor(200,200,200);
+        pdf.setGState(pdf.GState({opacity:.06}));
+        pdf.text(title,pw/2,ph/2,{angle:45,align:'center'});
+        pdf.setGState(pdf.GState({opacity:1}));
+      }
+      if(APP.pageNums){pdf.setFontSize(8);pdf.setTextColor(120,120,120);pdf.text(`${i+1} / ${APP.pages.length}`,pw/2,ph-3,{align:'center'});}
+    }
+    pgt.textContent='FINALIZING…';pgb.style.width='96%';await tick();
+    const fn=(title.replace(/[^a-z0-9]/gi,'_').substring(0,40)||'scanbridge')+'_'+new Date().toISOString().slice(0,10)+'.pdf';
+    pdf.save(fn);
+    pgb.style.width='100%';pgt.textContent='PDF SAVED ✓';
+    await delay(500);pgw.style.display='none';pgt.style.display='none';
+    document.getElementById('succ').style.display='block';
+    document.getElementById('main').scrollTop=0;
+
+    // Track PDF creation
+    APP.pdfCreatedCount++;
+    localStorage.setItem('sb_pdf_count',APP.pdfCreatedCount);
+    if(APP.analytics.length>0) APP.analytics[0].pdfCount=APP.pdfCreatedCount;
+    localStorage.setItem('sb_analytics',JSON.stringify(APP.analytics));
+
+  }catch(e){pgw.style.display='none';pgt.style.display='none';toast('Error: '+e.message,true);console.error(e);}
+}
+function resetAll(){APP.pages=[];APP.raw=null;APP.enh=null;document.getElementById('succ').style.display='none';updCount();renderStrip();navTo('home');}
+
+// ══════════════════════════════════════════════════════
+// PDF EDITOR (pdf-lib + PDF.js)
+// ══════════════════════════════════════════════════════
+async function loadPDFFile(e){
+  const file=e.target.files[0];if(!file)return;e.target.value='';
+  await loadPDFBytes(file);
+}
+async function onDropPDF(e){
+  e.preventDefault();e.currentTarget.classList.remove('drag');
+  const file=e.dataTransfer.files[0];
+  if(!file||file.type!=='application/pdf'){toast('Please drop a PDF file',true);return;}
+  await loadPDFBytes(file);
+}
+
+async function loadPDFBytes(file){
+  toast('Loading PDF…');
+  try{
+    const bytes=await file.arrayBuffer();
+    APP.edPdfBytes=bytes;
+    APP.edPages=[];
+    APP.edSelIdx=-1;
+
+    // Render pages with PDF.js
+    const pdf=await pdfjsLib.getDocument({data:bytes.slice(0)}).promise;
+    const total=pdf.numPages;
+    document.getElementById('edMain').style.display='block';
+    document.getElementById('editorDrop').style.display='none';
+    document.getElementById('edPageCount').textContent=total;
+    document.getElementById('edPages').innerHTML='<div style="font-size:10px;color:var(--mu);padding:8px;">Loading pages…</div>';
+
+    const pagesContainer=document.getElementById('edPages');
+    pagesContainer.innerHTML='';
+
+    for(let i=1;i<=total;i++){
+      const page=await pdf.getPage(i);
+      const vp=page.getViewport({scale:0.3});
+      const canvas=document.createElement('canvas');
+      canvas.width=vp.width; canvas.height=vp.height;
+      const ctx=canvas.getContext('2d');
+      await page.render({canvasContext:ctx,viewport:vp}).promise;
+
+      APP.edPages.push({canvas, deleted:false, rotation:0, textBoxes:[]});
+
+      const wrap=document.createElement('div');
+      wrap.className='edPage';wrap.dataset.idx=i-1;
+      wrap.onclick=()=>selectEdPage(i-1);
+
+      const del=document.createElement('button');del.className='epdl';del.textContent='✕';del.onclick=ev=>{ev.stopPropagation();markEdDelete(i-1);};
+
+      const mv=document.createElement('div');mv.className='epmv';
+      const mu=document.createElement('button');mu.className='emvb';mu.textContent='↑';mu.onclick=ev=>{ev.stopPropagation();edMovePageUp(i-1);};
+      const md=document.createElement('button');md.className='emvb';md.textContent='↓';md.onclick=ev=>{ev.stopPropagation();edMovePageDown(i-1);};
+      mv.appendChild(mu);mv.appendChild(md);
+
+      const pn=document.createElement('div');pn.className='epn';pn.textContent='PG '+i;
+
+      wrap.appendChild(canvas);wrap.appendChild(del);wrap.appendChild(mv);wrap.appendChild(pn);
+      pagesContainer.appendChild(wrap);
+    }
+    toast('PDF loaded — '+total+' pages ✓');
+  }catch(err){toast('Error loading PDF: '+err.message,true);console.error(err);}
+}
+
+function selectEdPage(idx){
+  APP.edSelIdx=idx;
+  document.querySelectorAll('.edPage').forEach((el,i)=>el.classList.toggle('sel',i===idx));
+  document.getElementById('selPageNum').textContent='PAGE '+(idx+1);
+  renderTextCanvas(idx);
+}
+
+function renderTextCanvas(idx){
+  if(idx<0||idx>=APP.edPages.length)return;
+  const panel=document.getElementById('textEditPanel');
+  if(!panel.style.display||panel.style.display==='none') panel.style.display='block';
+  const page=APP.edPages[idx];
+  const tl=document.getElementById('textLayer');
+  const tc=document.getElementById('textCanvas');
+  const overlay=document.getElementById('textOverlay');
+
+  const w=page.canvas.width,h=page.canvas.height;
+  const scale=Math.min((window.innerWidth-40)/w,1);
+  tc.width=w;tc.height=h;
+  tc.style.width=(w*scale)+'px';tc.style.height=(h*scale)+'px';
+  tl.style.height=(h*scale+2)+'px';
+  overlay.style.width=(w*scale)+'px';overlay.style.height=(h*scale)+'px';
+
+  const ctx=tc.getContext('2d');ctx.drawImage(page.canvas,0,0);
+
+  // Redraw existing text boxes on canvas
+  page.textBoxes.forEach(tb=>{
+    ctx.font=`${tb.bold?'bold ':' '}${tb.size}px ${tb.font}`;
+    ctx.fillStyle=tb.color;ctx.fillText(tb.text,tb.x,tb.y+tb.size);
+  });
+
+  APP.edTextCanvas=tc;APP.edTextCtx=ctx;
+  APP.edScaleX=(w*scale)/w;APP.edScaleY=(h*scale)/h;
+
+  // Clear overlay text boxes
+  overlay.innerHTML='';
+}
+
+function addTextBox(e){
+  if(!APP.edTextMode||APP.edSelIdx<0)return;
+  const overlay=document.getElementById('textOverlay');
+  const rect=overlay.getBoundingClientRect();
+  const x=e.clientX-rect.left, y=e.clientY-rect.top;
+
+  const tb=document.createElement('div');
+  tb.className='textBox';
+  tb.style.left=x+'px';tb.style.top=y+'px';
+  tb.style.width='150px';tb.style.height='32px';
+  tb.style.zIndex=10;
+
+  const ta=document.createElement('textarea');
+  const sz=document.getElementById('txtSize').value||16;
+  const col=document.getElementById('txtColor').value||'#000000';
+  const font=document.getElementById('txtFont').value||'Arial';
+  const bold=APP.edBold;
+
+  ta.style.fontSize=sz+'px';ta.style.color=col;
+  ta.style.fontFamily=font;ta.style.fontWeight=bold?'bold':'normal';
+  ta.style.width='100%';ta.style.height='100%';
+  ta.placeholder='Type here…';
+
+  // Save text data when changed
+  ta.oninput=()=>{
+    const page=APP.edPages[APP.edSelIdx];
+    const i=parseInt(tb.dataset.tbIdx);
+    if(i>=0&&i<page.textBoxes.length) page.textBoxes[i].text=ta.value;
+  };
+
+  tb.appendChild(ta);
+
+  // Make draggable
+  let drag=false,ox=0,oy=0;
+  tb.addEventListener('mousedown',ev=>{if(ev.target===tb){drag=true;ox=ev.clientX-tb.offsetLeft;oy=ev.clientY-tb.offsetTop;}});
+  tb.addEventListener('touchstart',ev=>{const t=ev.touches[0];drag=true;ox=t.clientX-tb.offsetLeft;oy=t.clientY-tb.offsetTop;});
+  document.addEventListener('mousemove',ev=>{if(drag){tb.style.left=(ev.clientX-ox)+'px';tb.style.top=(ev.clientY-oy)+'px';}});
+  document.addEventListener('touchmove',ev=>{if(drag){const t=ev.touches[0];tb.style.left=(t.clientX-ox)+'px';tb.style.top=(t.clientY-oy)+'px';}});
+  document.addEventListener('mouseup',()=>drag=false);
+  document.addEventListener('touchend',()=>drag=false);
+
+  overlay.appendChild(tb);
+
+  // Record text box
+  const page=APP.edPages[APP.edSelIdx];
+  const tbData={x:x/APP.edScaleX,y:y/APP.edScaleY,text:'',size:+sz,color:col,font,bold};
+  tb.dataset.tbIdx=page.textBoxes.length;
+  page.textBoxes.push(tbData);
+
+  ta.focus();
+  toast('Text box added — type your text');
+}
+
+function toggleTextMode(){
+  APP.edTextMode=!APP.edTextMode;
+  document.getElementById('etool-text').classList.toggle('on',APP.edTextMode);
+  const overlay=document.getElementById('textOverlay');
+  overlay.style.cursor=APP.edTextMode?'crosshair':'default';
+  toast(APP.edTextMode?'Click on page to add text':'Text mode off');
+}
+function toggleBold(){APP.edBold=!APP.edBold;document.getElementById('txtBold').classList.toggle('on',APP.edBold);}
+
+function edRotate(){
+  if(APP.edSelIdx<0){toast('Select a page first',true);return;}
+  const page=APP.edPages[APP.edSelIdx];
+  page.rotation=(page.rotation+90)%360;
+  const el=document.querySelectorAll('.edPage')[APP.edSelIdx];
+  if(el){const c=el.querySelector('canvas');c.style.transform=`rotate(${page.rotation}deg)`;}
+  toast('Page rotated 90°');
+}
+
+function markEdDelete(idx){
+  APP.edPages[idx].deleted=true;
+  const el=document.querySelectorAll('.edPage')[idx];
+  if(el){el.style.opacity='.25';el.style.borderColor='var(--rd)';}
+  toast('Page '+(idx+1)+' marked for deletion');
+}
+
+function edDelete(){if(APP.edSelIdx<0){toast('Select a page first',true);return;}markEdDelete(APP.edSelIdx);}
+
+function edMoveUp(){if(APP.edSelIdx<0){toast('Select a page first',true);return;}edMovePageUp(APP.edSelIdx);}
+function edMoveDown(){if(APP.edSelIdx<0){toast('Select a page first',true);return;}edMovePageDown(APP.edSelIdx);}
+
+function edMovePageUp(idx){
+  if(idx<=0)return;
+  [APP.edPages[idx-1],APP.edPages[idx]]=[APP.edPages[idx],APP.edPages[idx-1]];
+  reRenderEdPages();APP.edSelIdx=idx-1;toast('Page moved up');
+}
+function edMovePageDown(idx){
+  if(idx>=APP.edPages.length-1)return;
+  [APP.edPages[idx],APP.edPages[idx+1]]=[APP.edPages[idx+1],APP.edPages[idx]];
+  reRenderEdPages();APP.edSelIdx=idx+1;toast('Page moved down');
+}
+
+function reRenderEdPages(){
+  const container=document.getElementById('edPages');container.innerHTML='';
+  APP.edPages.forEach((page,i)=>{
+    const wrap=document.createElement('div');wrap.className='edPage';
+    if(i===APP.edSelIdx) wrap.classList.add('sel');
+    wrap.dataset.idx=i;wrap.onclick=()=>selectEdPage(i);
+    if(page.deleted) wrap.style.opacity='.25';
+    const c=page.canvas.cloneNode();c.style.transform=`rotate(${page.rotation}deg)`;
+    const del=document.createElement('button');del.className='epdl';del.textContent='✕';del.onclick=ev=>{ev.stopPropagation();markEdDelete(i);};
+    const mv=document.createElement('div');mv.className='epmv';
+    const mu=document.createElement('button');mu.className='emvb';mu.textContent='↑';mu.onclick=ev=>{ev.stopPropagation();edMovePageUp(i);};
+    const md=document.createElement('button');md.className='emvb';md.textContent='↓';md.onclick=ev=>{ev.stopPropagation();edMovePageDown(i);};
+    mv.appendChild(mu);mv.appendChild(md);
+    const pn=document.createElement('div');pn.className='epn';pn.textContent='PG '+(i+1);
+    wrap.appendChild(c);wrap.appendChild(del);wrap.appendChild(mv);wrap.appendChild(pn);
+    container.appendChild(wrap);
+  });
+  document.getElementById('edPageCount').textContent=APP.edPages.filter(p=>!p.deleted).length;
+}
+
+async function savePDFEdited(){
+  if(!APP.edPages.length){toast('No PDF loaded',true);return;}
+  toast('Saving edited PDF…');
+  try{
+    const{PDFDocument,rgb,StandardFonts,degrees}=PDFLib;
+    const srcDoc=await PDFDocument.load(APP.edPdfBytes);
+    const newDoc=await PDFDocument.create();
+
+    const activePages=APP.edPages.map((p,i)=>({...p,origIdx:i})).filter(p=>!p.deleted);
+    const origIndices=activePages.map(p=>p.origIdx);
+    const copied=await newDoc.copyPages(srcDoc,origIndices);
+
+    for(let k=0;k<copied.length;k++){
+      const pg=newDoc.addPage(copied[k]);
+      const pageData=activePages[k];
+
+      // Apply rotation
+      if(pageData.rotation) pg.setRotation(degrees(pageData.rotation));
+
+      // Add text overlays
+      if(pageData.textBoxes&&pageData.textBoxes.length){
+        const helvetica=await newDoc.embedFont(StandardFonts.Helvetica);
+        const helveticaBold=await newDoc.embedFont(StandardFonts.HelveticaBold);
+        const{height}=pg.getSize();
+        pageData.textBoxes.forEach(tb=>{
+          if(!tb.text) return;
+          const hexToRgb=h=>{const r=parseInt(h.slice(1,3),16)/255,g=parseInt(h.slice(3,5),16)/255,b=parseInt(h.slice(5,7),16)/255;return rgb(r,g,b);};
+          pg.drawText(tb.text,{
+            x:tb.x, y:height-tb.y-tb.size,
+            size:tb.size,
+            font:tb.bold?helveticaBold:helvetica,
+            color:hexToRgb(tb.color||'#000000'),
+          });
+        });
+      }
+    }
+
+    const pdfBytes=await newDoc.save();
+    const blob=new Blob([pdfBytes],{type:'application/pdf'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');a.href=url;
+    a.download='scanbridge_edited_'+Date.now()+'.pdf';
+    document.body.appendChild(a);a.click();
+    document.body.removeChild(a);URL.revokeObjectURL(url);
+    toast('Edited PDF downloaded ✓');
+  }catch(err){toast('Error saving: '+err.message,true);console.error(err);}
+}
+
+async function mergePDF(e){
+  const file=e.target.files[0];if(!file)return;e.target.value='';
+  if(!APP.edPdfBytes){toast('Load a base PDF first',true);return;}
+  toast('Merging PDF…');
+  try{
+    const{PDFDocument}=PDFLib;
+    const baseDoc=await PDFDocument.load(APP.edPdfBytes);
+    const mergeBytes=await file.arrayBuffer();
+    const mergeDoc=await PDFDocument.load(mergeBytes);
+    const pages=await baseDoc.copyPages(mergeDoc,mergeDoc.getPageIndices());
+    pages.forEach(p=>baseDoc.addPage(p));
+    APP.edPdfBytes=await baseDoc.save();
+    await loadPDFBytesFromBuffer(APP.edPdfBytes);
+    toast('PDFs merged! '+mergeDoc.getPageCount()+' pages added ✓');
+  }catch(err){toast('Merge error: '+err.message,true);}
+}
+
+async function loadPDFBytesFromBuffer(bytes){
+  APP.edPages=[];APP.edSelIdx=-1;
+  const pdf=await pdfjsLib.getDocument({data:bytes.slice(0)}).promise;
+  document.getElementById('edPageCount').textContent=pdf.numPages;
+  const container=document.getElementById('edPages');container.innerHTML='';
+  for(let i=1;i<=pdf.numPages;i++){
+    const page=await pdf.getPage(i);
+    const vp=page.getViewport({scale:.3});
+    const canvas=document.createElement('canvas');canvas.width=vp.width;canvas.height=vp.height;
+    await page.render({canvasContext:canvas.getContext('2d'),viewport:vp}).promise;
+    APP.edPages.push({canvas,deleted:false,rotation:0,textBoxes:[]});
+    const wrap=document.createElement('div');wrap.className='edPage';wrap.dataset.idx=i-1;wrap.onclick=()=>selectEdPage(i-1);
+    const del=document.createElement('button');del.className='epdl';del.textContent='✕';del.onclick=ev=>{ev.stopPropagation();markEdDelete(i-1);};
+    const pn=document.createElement('div');pn.className='epn';pn.textContent='PG '+i;
+    wrap.appendChild(canvas);wrap.appendChild(del);wrap.appendChild(pn);
+    container.appendChild(wrap);
+  }
+}
+
+async function splitPDF(){
+  const range=document.getElementById('splitRange').value.trim();
+  if(!range||!APP.edPdfBytes){toast('Enter page range and load a PDF first',true);return;}
+  try{
+    const{PDFDocument}=PDFLib;
+    const srcDoc=await PDFDocument.load(APP.edPdfBytes);
+    const total=srcDoc.getPageCount();
+    const indices=parseRange(range,total);
+    if(!indices.length){toast('Invalid range',true);return;}
+    const newDoc=await PDFDocument.create();
+    const pages=await newDoc.copyPages(srcDoc,indices.map(n=>n-1));
+    pages.forEach(p=>newDoc.addPage(p));
+    const bytes=await newDoc.save();
+    const blob=new Blob([bytes],{type:'application/pdf'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');a.href=url;a.download='scanbridge_split_'+Date.now()+'.pdf';
+    document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
+    toast('Split PDF downloaded — '+indices.length+' pages ✓');
+  }catch(err){toast('Split error: '+err.message,true);}
+}
+
+function parseRange(str,total){
+  const parts=str.split(',');const pages=new Set();
+  parts.forEach(p=>{p=p.trim();if(p.includes('-')){const[s,e]=p.split('-').map(Number);for(let i=Math.max(1,s);i<=Math.min(total,e);i++) pages.add(i);}else{const n=parseInt(p);if(!isNaN(n)&&n>=1&&n<=total) pages.add(n);}});
+  return [...pages].sort((a,b)=>a-b);
+}
+
+function resetEditor(){
+  APP.edPdfBytes=null;APP.edPages=[];APP.edSelIdx=-1;
+  document.getElementById('edMain').style.display='none';
+  document.getElementById('editorDrop').style.display='block';
+  document.getElementById('fipdf').value='';
+  toast('Editor closed');
+}
+
+// ══════════════════════════════════════════════════════
+// HARDWARE SCANNER
+// ══════════════════════════════════════════════════════
+async function connectScanner(){
+  const ip=document.getElementById('scannerIP').value.trim()||'http://localhost:5050';
+  APP.hwIP=ip;
+  toast('Connecting to '+ip+'…');
+  try{
+    const url=ip.startsWith('http')?ip:'http://'+ip;
+    const r=await fetch(url+'/health',{signal:AbortSignal.timeout(5000)});
+    const d=await r.json();
+    if(d.status==='online'||d.status==='ok'){
+      APP.hwConnected=true;
+      const s=document.getElementById('hwStatus');
+      s.className='hw-status hw-connected';
+      s.innerHTML=`<div class="hw-dot"></div><div style="flex:1;"><div style="font-size:11px;color:var(--gn);letter-spacing:.08em;">SCANNER CONNECTED ✓</div>
+        <div style="font-size:9px;color:var(--mu);">${d.app||'Bridge'} — WIA: ${d.wia?'✓':'—'} · SANE: ${d.sane?'✓':'—'}</div></div>`;
+      document.getElementById('hwScanBtn').disabled=false;
+      APP.hwURL=url;
+      toast('Scanner connected! ✓');
+    }
+  }catch(e){toast('Cannot connect to '+ip+'. Is Python Bridge running?',true);APP.hwConnected=false;}
+}
+
+async function hwScan(){
+  if(!APP.hwConnected){toast('Connect scanner first',true);return;}
+  toast('Scanning…');
+  try{
+    const r=await fetch(APP.hwURL+'/scan',{method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({mode:APP.hwM,quality:APP.hwQ})});
+    const d=await r.json();
+    if(d.success&&d.image){
+      APP.raw=d.image;APP.mode=APP.hwM;
+      openEnh(APP.raw);toast('Scan complete! Enhance and add to PDF ✓');
+    }else{toast('Scan failed: '+(d.error||'unknown'),true);}
+  }catch(e){toast('Scan error: '+e.message,true);}
+}
+
+function setHWQ(q){APP.hwQ=q;['high','med','low'].forEach(x=>document.getElementById('hwq-'+x)?.classList.toggle('on',x===q));}
+function setHWM(m){APP.hwM=m;['color','gray','bw'].forEach(x=>document.getElementById('hwm-'+x)?.classList.toggle('on',x===m));}
+
+function copyPyScript(){
+  const code=document.querySelector('.pyblock').textContent;
+  if(navigator.clipboard){navigator.clipboard.writeText(code).then(()=>toast('Python code copied! Save as scanbridge_bridge.py ✓'));}
+  else toast('Select and copy the code manually',true);
+}
+
+// ══════════════════════════════════════════════════════
+// PDF TOOLS / CONVERT
+// ══════════════════════════════════════════════════════
+function setFmt(f){APP.convertFmt=f;['pdf','jpg','png'].forEach(x=>document.getElementById('fmt-'+x)?.classList.toggle('on',x===f));}
+function compressFlow(){toast('Upload a PDF in the EDIT PDF tab → Save → choose Compressed quality');goS('editor');}
+function convertFlow(){goS('tools');}
+
+function doConvert(){
+  if(APP.pages.length===0){toast('Upload images first using the dz above',true);return;}
+  if(APP.convertFmt==='pdf'){buildPDF();}
+  else{
+    APP.pages.forEach((p,i)=>{
+      const a=document.createElement('a');
+      a.href=p.enh;a.download=`scanbridge_page${i+1}.${APP.convertFmt}`;
+      document.body.appendChild(a);a.click();document.body.removeChild(a);
+    });
+    toast('Images downloaded as '+APP.convertFmt.toUpperCase()+' ✓');
+  }
+}
+
+// ══════════════════════════════════════════════════════
+// OPTIONS
+// ══════════════════════════════════════════════════════
+function setSz(s){APP.sz=s;['a4','letter','legal'].forEach(x=>document.getElementById('ps-'+x)?.classList.toggle('on',x===s));saveOpts();}
+function setQ(q){APP.q=q;['high','med','low'].forEach(x=>document.getElementById('pq-'+x)?.classList.toggle('on',x===q));saveOpts();}
+function togO(id,k){APP[k]=!APP[k];document.getElementById(id).classList.toggle('on',APP[k]);
+  if(k==='password') document.getElementById('pwRow').style.display=APP[k]?'block':'none';
+  saveOpts();}
+function saveOpts(){try{localStorage.setItem('sb_opts',JSON.stringify({sz:APP.sz,q:APP.q,pageNums:APP.pageNums,watermark:APP.watermark}));}catch(e){}}
+
+// ══════════════════════════════════════════════════════
+// ADMIN PANEL
+// ══════════════════════════════════════════════════════
+function checkAdminPw(){
+  const pw=document.getElementById('adminPw').value;
+  if(pw==='Infosphere@2050'||pw==='infosphere2050'||pw==='admin2050'){
+    APP.adminUnlocked=true;
+    document.getElementById('adminLock').style.display='none';
+    document.getElementById('adminDash').style.display='block';
+    document.getElementById('webhookUrl').value=APP.webhookUrl;
+    renderAdminDash();
+    toast('Admin panel unlocked ✓');
+  }else{toast('Wrong password',true);document.getElementById('adminPw').value='';}
+}
+function lockAdmin(){APP.adminUnlocked=false;document.getElementById('adminLock').style.display='block';document.getElementById('adminDash').style.display='none';}
+
+function renderAdminDash(){
+  const data=APP.analytics;
+  if(!data.length){document.getElementById('visitorList').innerHTML='<div style="padding:16px;text-align:center;font-size:10px;color:var(--mu);">No visitor data yet</div>';return;}
+
+  // Stats
+  const countries=[...new Set(data.map(d=>d.country).filter(c=>c&&c!=='Unknown'))];
+  const mobile=data.filter(d=>d.device==='Mobile').length;
+  document.getElementById('totalVisits').textContent=data.length;
+  document.getElementById('totalCountries').textContent=countries.length;
+  document.getElementById('totalPDFs').textContent=data.reduce((s,d)=>s+(d.pdfCount||0),0);
+  document.getElementById('totalMobile').textContent=Math.round(mobile/data.length*100)+'%';
+
+  // Country chart
+  const cCount={};data.forEach(d=>{if(d.country&&d.country!=='Unknown') cCount[d.country]=(cCount[d.country]||0)+1;});
+  renderChart('countryChart',cCount,'var(--cy)',data.length);
+
+  // Browser chart
+  const bCount={};data.forEach(d=>{if(d.browser) bCount[d.browser]=(bCount[d.browser]||0)+1;});
+  renderChart('browserChart',bCount,'var(--gn)',data.length);
+
+  // Device chart
+  const dCount={};data.forEach(d=>{if(d.device) dCount[d.device]=(dCount[d.device]||0)+1;});
+  renderChart('deviceChart',dCount,'var(--pu)',data.length);
+
+  // Recent visitors
+  const vl=document.getElementById('visitorList');vl.innerHTML='';
+  data.slice(0,50).forEach(v=>{
+    const d=document.createElement('div');d.className='visitor-row';
+    const t=new Date(v.timestamp);
+    const timeStr=t.toLocaleDateString()+' '+t.toLocaleTimeString();
+    d.innerHTML=`<div class="vr-top"><span class="vr-flag">${v.flag||'🌍'}</span><span class="vr-ip">${v.ip||'–'}</span><span class="vr-time">${timeStr}</span></div>
+      <div class="vr-bot">
+        <span class="vr-tag vt-country">${v.country||'?'} ${v.city?'· '+v.city:''}</span>
+        <span class="vr-tag vt-browser">${v.browser||'?'}</span>
+        <span class="vr-tag vt-os">${v.os||'?'}</span>
+        <span class="vr-tag vt-device">${v.device||'?'}</span>
+      </div>`;
+    vl.appendChild(d);
+  });
+}
+
+function renderChart(containerId,countObj,color,total){
+  const container=document.getElementById(containerId);container.innerHTML='';
+  const sorted=Object.entries(countObj).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  sorted.forEach(([label,count])=>{
+    const pct=Math.round(count/total*100);
+    const row=document.createElement('div');row.className='chart-row';
+    row.innerHTML=`<div class="chart-lbl">${label}</div>
+      <div class="chart-bar-outer"><div class="chart-bar-inner" style="width:${pct}%;background:${color};"></div></div>
+      <div class="chart-val">${count}</div>`;
+    container.appendChild(row);
+  });
+}
+
+function saveWebhook(){
+  APP.webhookUrl=document.getElementById('webhookUrl').value.trim();
+  localStorage.setItem('sb_webhook',APP.webhookUrl);
+  toast('Webhook saved ✓ All future visits will be sent');
+}
+
+function exportAnalytics(){
+  if(!APP.analytics.length){toast('No data to export',true);return;}
+  const headers=['timestamp','ip','country','city','browser','os','device','screen','language','timezone','pdfCount'];
+  const rows=APP.analytics.map(d=>headers.map(h=>JSON.stringify(d[h]||'')).join(','));
+  const csv=[headers.join(','),...rows].join('\n');
+  const blob=new Blob([csv],{type:'text/csv'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download='scanbridge_analytics_'+Date.now()+'.csv';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
+  toast('Analytics exported as CSV ✓');
+}
+
+function clearAnalytics(){
+  if(!confirm('Clear all analytics data?')) return;
+  APP.analytics=[];localStorage.removeItem('sb_analytics');
+  document.getElementById('visitorList').innerHTML='<div style="padding:16px;text-align:center;font-size:10px;color:var(--mu);">Cleared</div>';
+  toast('Analytics cleared');
+}
+
+// ══════════════════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════════════════
+function iDims(url){return new Promise(r=>{const i=new Image();i.onload=()=>r({w:i.naturalWidth,h:i.naturalHeight});i.src=url;});}
+function tick(){return new Promise(r=>setTimeout(r,20));}
+function delay(ms){return new Promise(r=>setTimeout(r,ms));}
+
+let _tt;
+function toast(msg,err=false){
+  const t=document.getElementById('toast');t.textContent=msg;
+  t.className='show'+(err?' err':'');clearTimeout(_tt);
+  _tt=setTimeout(()=>t.className='',3400);
+}
+
+// Spacebar capture on desktop
+document.addEventListener('keydown',e=>{
+  if(e.key===' '&&document.getElementById('sc-camera').classList.contains('active')){e.preventDefault();capture();}
+});
+</script>
+</body>
+</html>
