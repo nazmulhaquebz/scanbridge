@@ -1,7 +1,7 @@
 # ScanBridge PDF 2050 🔍📄
 ### Free Smart Scanner & PDF Converter for Everyone
 
-**[🚀 CLICK HERE TO OPEN AND USE THE LIVE APP](https://nazmulhaquebz.github.io/scanbridge/)**
+**[🚀 CLICK HERE TO OPEN AND USE THE LIVE APP] https://nazmulhaquebz.github.io/scanbridge/
 
 > Developed by **Mohammad Nazmul Haque** | **Infosphere** > 📧 7infosphere@gmail.com  
 > 📍 Tulshipur, Madhabpur, Habiganj, Sylhet, Bangladesh  
